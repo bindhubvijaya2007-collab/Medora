@@ -48,6 +48,36 @@ def test_allergy_no_recorded_match_is_not_a_safety_guarantee():
     assert result["noGuarantee"]
 
 
+def test_allergy_uses_the_recorded_substance_when_the_name_is_a_brand():
+    result = check_allergy(
+        medicine("Dolo 650", ["Paracetamol"]),
+        [{**allergy("Dolo 650"), "medicineOrSubstance": "Paracetamol"}],
+    )
+    assert result["category"] == "known_conflict"
+    match = result["matches"][0]
+    assert match["ingredient"] == "Paracetamol"
+    assert match["matchedField"] == "medicineOrSubstance"
+    assert "Paracetamol" in match["explanation"]
+
+
+def test_allergy_tolerates_pack_strength_in_the_recorded_name():
+    for recorded in ("Paracetamol 650mg", "Paracetamol 650 mg", "Dolo 650 (paracetamol)"):
+        result = check_allergy(medicine("Dolo 650", ["Paracetamol"]), [allergy(recorded)])
+        assert result["category"] == "known_conflict", recorded
+        assert result["matches"][0]["ingredient"] == "Paracetamol"
+        assert result["matches"][0]["matchedField"] == "allergen"
+
+
+def test_allergy_without_a_matching_ingredient_stays_no_match():
+    result = check_allergy(
+        medicine("Dolo 650", ["Paracetamol"]),
+        [{**allergy("Ibuprofen"), "medicineOrSubstance": "Dolo 650"}],
+    )
+    assert result["category"] == "no_match"
+    assert result["matches"] == []
+    assert result["crossReactivity"] == []
+
+
 def test_allergy_class_relationship_requires_review():
     result = check_allergy(
         medicine(active=["Amoxicillin"]),

@@ -68,6 +68,27 @@ def test_allergy_check_against_recorded_history(client, patient_headers):
     assert body["engine"]["kind"] == "rule"
 
 
+def test_allergy_check_for_unknown_medicine_is_not_found(client, patient_headers):
+    response = client.post(
+        "/api/v1/medicines/med-does-not-exist/allergy-check",
+        json={"allergies": []},
+        headers=patient_headers,
+    )
+    assert response.status_code == 404, response.text
+    assert response.json()["code"] == "not_found"
+
+
+def test_metadata_only_document_download_is_not_found(client, patient_headers):
+    listing = client.get("/api/v1/documents", headers=patient_headers)
+    assert listing.status_code == 200
+    assert listing.json(), "the demo seed should keep document references"
+    document_id = listing.json()[0]["id"]
+
+    response = client.get(f"/api/v1/documents/{document_id}/download", headers=patient_headers)
+    assert response.status_code == 404, response.text
+    assert response.json()["code"] == "not_found"
+
+
 def test_interaction_check_serious_alert_has_exact_text(client, patient_headers):
     response = client.post(
         "/api/v1/interactions/check",

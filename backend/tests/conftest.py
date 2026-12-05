@@ -74,6 +74,11 @@ def doctor_headers(client):
 
 
 @pytest.fixture()
+def pharmacist_headers(client):
+    return login(client, "pharmacist@medora.demo")
+
+
+@pytest.fixture()
 def admin_headers(client):
     return login(client, "admin@medora.demo")
 

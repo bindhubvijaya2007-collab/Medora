@@ -79,6 +79,16 @@ def test_pharmacy_search_includes_sourcing_guidance(client, patient_headers):
     assert sourcing["otherPharmaciesWithConfirmedStock"]
 
 
+def test_reporting_stock_for_unknown_pharmacy_is_not_found(client, pharmacist_headers):
+    response = client.post(
+        "/api/v1/pharmacies/ph-does-not-exist/inventory",
+        json={"medicineId": "med-dolo-650", "status": "confirmed", "source": "manual check"},
+        headers=pharmacist_headers,
+    )
+    assert response.status_code == 404, response.text
+    assert response.json()["code"] == "not_found"
+
+
 def test_offline_bundle_is_versioned_and_ownership_scoped(client, patient_headers, repo):
     response = client.get("/api/v1/sync/download", headers=patient_headers)
     assert response.status_code == 200
