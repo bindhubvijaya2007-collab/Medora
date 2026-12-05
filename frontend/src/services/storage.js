@@ -2,7 +2,6 @@ const SESSION_KEY = 'medora.session';
 const OFFLINE_KEY = 'medora.offline.v1';
 const RECORD_PREFIX = 'medora.record.';
 const PENDING_PREFIX = 'medora.pending.';
-const LOW_DATA_KEY = 'medora.lowDataMode';
 
 const canUseStorage = () => {
   try {
@@ -123,19 +122,11 @@ export function getSyncMeta(userId) {
   return readJson(`medora.sync.${userId}`, {
     lastSync: null,
     pending: 0,
+    source: null,
   });
 }
 
 export function setSyncMeta(userId, meta) {
   writeJson(`medora.sync.${userId}`, meta);
   return meta;
-}
-
-export function getLowDataMode() {
-  return readJson(LOW_DATA_KEY, false) === true;
-}
-
-export function setLowDataMode(enabled) {
-  writeJson(LOW_DATA_KEY, Boolean(enabled));
-  return Boolean(enabled);
 }

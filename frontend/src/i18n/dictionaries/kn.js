@@ -445,6 +445,7 @@ const kn = {
   'offline.online': 'ನೀವು ಆನ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ',
   'offline.offline': 'ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ — ಉಳಿಸಿದ ದಾಖಲೆಗಳು ಲಭ್ಯವಿವೆ',
   'offline.lastSync': 'ಕೊನೆಯ ಯಶಸ್ವಿ ಸಿಂಕ್',
+  'offline.neverSynced': 'ಇನ್ನೂ ಸಿಂಕ್ ಆಗಿಲ್ಲ',
   'offline.savedRecords': 'ಉಳಿಸಿದ ದಾಖಲೆಗಳು',
   'offline.unsyncedChanges': 'ಸಿಂಕ್ ಆಗದ ಬದಲಾವಣೆಗಳು',
   'offline.retrySync': 'ಸಿಂಕ್ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',

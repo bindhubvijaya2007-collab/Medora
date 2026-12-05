@@ -862,12 +862,6 @@ export const syncApi = {
 
 /* --------------------------------------------------------------- notifications */
 export const notificationsApi = {
-  async list() {
-    if (!USE_MOCK) return request('/notifications');
-    await wait(220);
-    return createPatientRecord().notifications;
-  },
-
   async markRead(id) {
     if (!USE_MOCK) return request(`/notifications/${id}/read`, { method: 'POST' });
     await wait(160);

@@ -445,6 +445,7 @@ const hi = {
   'offline.online': 'आप ऑनलाइन हैं',
   'offline.offline': 'आप ऑफ़लाइन हैं — सहेजे रिकॉर्ड उपलब्ध हैं',
   'offline.lastSync': 'अंतिम सफल सिंक',
+  'offline.neverSynced': 'अभी तक सिंक नहीं हुआ',
   'offline.savedRecords': 'सहेजे रिकॉर्ड',
   'offline.unsyncedChanges': 'असिंक बदलाव',
   'offline.retrySync': 'सिंक पुनः प्रयास',

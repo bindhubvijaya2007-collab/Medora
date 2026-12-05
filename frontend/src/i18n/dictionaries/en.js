@@ -626,6 +626,7 @@ const en = {
   'offline.online': 'You are online',
   'offline.offline': 'You are offline — saved records remain available',
   'offline.lastSync': 'Last successful synchronisation',
+  'offline.neverSynced': 'Not yet synced',
   'offline.savedRecords': 'Saved records',
   'offline.unsyncedChanges': 'Unsynced changes',
   'offline.retrySync': 'Retry synchronisation',

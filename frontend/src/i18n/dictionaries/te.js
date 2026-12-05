@@ -445,6 +445,7 @@ const te = {
   'offline.online': 'మీరు ఆన్‌లైన్‌లో ఉన్నారు',
   'offline.offline': 'మీరు ఆఫ్‌లైన్‌లో ఉన్నారు — సేవ్ చేసిన రికార్డులు అందుబాటులో ఉన్నాయి',
   'offline.lastSync': 'చివరి విజయవంత సమకాలీకరణ',
+  'offline.neverSynced': 'ఇంకా సమకాలీకరించబడలేదు',
   'offline.savedRecords': 'సేవ్ చేసిన రికార్డులు',
   'offline.unsyncedChanges': 'సమకాలీకరించని మార్పులు',
   'offline.retrySync': 'సమకాలీకరణ మళ్లీ ప్రయత్నించండి',

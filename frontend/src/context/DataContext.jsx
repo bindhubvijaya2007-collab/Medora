@@ -16,6 +16,19 @@ import {
 
 const DataContext = createContext(null);
 
+// Reminders are the only record collection this client still writes locally.
+// Preserve only pending local additions that the server has not returned; an
+// item already on the server always keeps the server version.
+const preservePendingReminders = (remote, cached, hasPendingChanges) => {
+  if (!hasPendingChanges || !cached) return remote;
+  const serverIds = new Set((remote.reminders || []).map((item) => item.id));
+  const localOnly = (cached.reminders || []).filter(
+    (item) => item.id && !serverIds.has(item.id)
+  );
+  if (localOnly.length === 0) return remote;
+  return { ...remote, reminders: [...localOnly, ...(remote.reminders || [])] };
+};
+
 /** A new patient starts with empty records — nothing is ever fabricated. */
 const blankRecord = (user) => ({
   patient: {
@@ -98,12 +111,18 @@ export function DataProvider({ children }) {
     let active = true;
     const cached = loadCachedRecord(user.id);
     const meta = getSyncMeta(user.id);
+    // Older builds stamped lastSync on record load. Only a timestamp recorded
+    // by the sync action is evidence of an actual successful synchronisation.
+    const hasSuccessfulSync = meta.source === 'sync';
 
     if (cached) setRecord(cached);
     setLoading(!cached);
     setError(null);
     setPending(meta.pending || 0);
-    setLastSync(meta.lastSync || null);
+    setLastSync(hasSuccessfulSync ? meta.lastSync : null);
+    if (!hasSuccessfulSync && meta.lastSync) {
+      setSyncMeta(user.id, { lastSync: null, pending: meta.pending || 0, source: null });
+    }
     setDownloads(listDownloads(user.id));
 
     const loader =
@@ -114,21 +133,16 @@ export function DataProvider({ children }) {
     loader
       .then((remote) => {
         if (!active) return;
-        const merged = cached
-          ? {
-              ...cached,
-              ...remote,
-              patient: { ...cached.patient, ...remote.patient },
-            }
-          : remote;
-        setRecord(merged);
-        cacheRecord(user.id, merged);
+        // The server record is authoritative. Only pending local-only reminders
+        // that the server has never seen are carried across this load.
+        const nextRecord = preservePendingReminders(
+          remote,
+          cached,
+          (meta.pending || 0) > 0
+        );
+        setRecord(nextRecord);
+        cacheRecord(user.id, nextRecord);
         setLoading(false);
-        if (!meta.lastSync) {
-          const now = new Date().toISOString();
-          setLastSync(now);
-          setSyncMeta(user.id, { lastSync: now, pending: meta.pending || 0 });
-        }
       })
       .catch((loadError) => {
         if (!active) return;
@@ -146,7 +160,7 @@ export function DataProvider({ children }) {
     if (!user?.id) return;
     setPending((current) => {
       const next = current + 1;
-      setSyncMeta(user.id, { lastSync, pending: next });
+      setSyncMeta(user.id, { lastSync, pending: next, source: lastSync ? 'sync' : null });
       return next;
     });
   }, [user?.id, lastSync]);
@@ -289,6 +303,9 @@ export function DataProvider({ children }) {
           notifications: current.notifications.map((item) =>
             item.id === id ? { ...item, read: true } : item
           ),
+          alerts: current.alerts.map((alert) =>
+            alert.id === id ? { ...alert, resolved: true } : alert
+          ),
         }),
         { mark: false }
       );
@@ -307,6 +324,7 @@ export function DataProvider({ children }) {
       (current) => ({
         ...current,
         notifications: current.notifications.map((item) => ({ ...item, read: true })),
+        alerts: current.alerts.map((alert) => ({ ...alert, resolved: true })),
       }),
       { mark: false }
     );
@@ -424,7 +442,13 @@ export function DataProvider({ children }) {
   );
 
   const updatePreferences = useCallback(
-    (patch) => {
+    async (patch) => {
+      try {
+        await api.notifications.preferences(patch);
+      } catch {
+        toast.error(t('common.errorGeneric'));
+        return;
+      }
       commit(
         (current) => ({
           ...current,
@@ -433,7 +457,6 @@ export function DataProvider({ children }) {
         { mark: false }
       );
       toast.success(t('settings.saved'));
-      api.notifications.preferences(patch).catch(() => {});
     },
     [commit, toast, t]
   );
@@ -499,7 +522,9 @@ export function DataProvider({ children }) {
     const result = await api.sync.sync();
     setLastSync(result.syncedAt);
     setPending(0);
-    if (user?.id) setSyncMeta(user.id, { lastSync: result.syncedAt, pending: 0 });
+    if (user?.id) {
+      setSyncMeta(user.id, { lastSync: result.syncedAt, pending: 0, source: 'sync' });
+    }
     toast.success(t('offline.syncSuccess'));
     return result;
   }, [user?.id, toast, t]);

@@ -445,6 +445,7 @@ const ta = {
   'offline.online': 'நீங்கள் ஆன்லைனில் உள்ளீர்கள்',
   'offline.offline': 'நீங்கள் ஆஃப்லைனில் உள்ளீர்கள் — சேமித்த பதிவுகள் கிடைக்கின்றன',
   'offline.lastSync': 'கடைசி வெற்றிகரமான ஒத்திசைவு',
+  'offline.neverSynced': 'இன்னும் ஒத்திசைக்கப்படவில்லை',
   'offline.savedRecords': 'சேமித்த பதிவுகள்',
   'offline.unsyncedChanges': 'ஒத்திசைக்கப்படாத மாற்றங்கள்',
   'offline.retrySync': 'ஒத்திசைவை மீண்டும் முயற்சி',

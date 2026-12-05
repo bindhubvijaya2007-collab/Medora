@@ -31,7 +31,6 @@ import {
 } from '../../components/ui';
 import { DisclaimerNote } from '../../components/shared/Clinical';
 import { formatDateTime, formatBytes } from '../../utils/format';
-import { getLowDataMode, setLowDataMode } from '../../services/storage';
 
 const RECORD_TYPES = [
   {
@@ -71,13 +70,23 @@ const RECORD_TYPES = [
 
 export default function OfflineRecordsPage() {
   const { t, meta } = useI18n();
-  const { record, loading, downloads, pending, lastSync, syncNow, saveOfflineRecord, removeOfflineRecord, clearAllDownloads } = useData();
+  const {
+    record,
+    loading,
+    downloads,
+    pending,
+    lastSync,
+    syncNow,
+    saveOfflineRecord,
+    removeOfflineRecord,
+    clearAllDownloads,
+    updatePreferences,
+  } = useData();
   const { toast } = useToast();
   const { online } = useOnlineStatus();
   const [syncing, setSyncing] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [clearOpen, setClearOpen] = useState(false);
-  const [lowData, setLowData] = useState(getLowDataMode);
 
   if (loading && !record) return <PageLoader label={t('common.loading')} />;
   if (!record) return <EmptyState title={t('common.noData')} />;
@@ -96,12 +105,6 @@ export default function OfflineRecordsPage() {
   const saveType = (entry) => {
     saveOfflineRecord(entry.type, t(entry.label), entry.build(record));
     toast.success(t('offline.downloaded'));
-  };
-
-  const toggleLowData = (next) => {
-    setLowData(next);
-    setLowDataMode(next);
-    toast.info(next ? t('offline.lowDataNote') : t('common.saved'));
   };
 
   const savedCount = downloads.length;
@@ -128,7 +131,7 @@ export default function OfflineRecordsPage() {
       >
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px]">
           <span>
-            {t('offline.lastSync')}: {lastSync ? formatDateTime(lastSync, meta.locale) : '—'}
+            {t('offline.lastSync')}: {lastSync ? formatDateTime(lastSync, meta.locale) : t('offline.neverSynced')}
           </span>
           <span>
             {t('offline.unsyncedChanges')}: {pending}
@@ -231,7 +234,11 @@ export default function OfflineRecordsPage() {
           <Card>
             <CardHeader title={t('offline.lowDataMode')} icon={Wifi} />
             <CardBody className="space-y-3">
-              <Toggle label={t('offline.lowDataMode')} checked={lowData} onChange={toggleLowData} />
+              <Toggle
+                label={t('offline.lowDataMode')}
+                checked={Boolean(record.preferences?.lowDataMode)}
+                onChange={(event) => updatePreferences({ lowDataMode: event.target.checked })}
+              />
               <p className="text-[11px] leading-relaxed text-ink-mute">{t('offline.lowDataNote')}</p>
               <div className="rounded-lg bg-amber-50 p-3">
                 <p className="text-[11px] font-semibold text-amber-950">{t('offline.offlineUnavailable')}</p>

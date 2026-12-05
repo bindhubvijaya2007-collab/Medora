@@ -85,7 +85,6 @@ def export_record(
     return profile_service.export_all(repo, auth.user, context=client_context(request))
 
 
-# ------------------------------------------------------------------- records
 # -------------------------------------------------------------- notifications
 @router.get("/notifications", summary="List in-app notifications")
 def list_notifications(user: dict = Depends(current_user), repo: Repository = Depends(get_db)) -> list[dict]:
