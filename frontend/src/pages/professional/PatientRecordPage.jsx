@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { AlertTriangle, ClipboardCheck, FileText, ShieldAlert, UserRound } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -13,6 +14,7 @@ import {
   DataTable,
   DefinitionList,
   EmptyState,
+  PageLoader,
 } from '../../components/ui';
 import {
   DataOriginBadge,
@@ -21,12 +23,51 @@ import {
   SeverityBadge,
 } from '../../components/shared/Clinical';
 import { PROFESSIONAL_PATIENTS, createPatientRecord } from '../../services/mockData';
+import { professionalApi, USE_MOCK } from '../../services/api';
 import { formatDate } from '../../utils/format';
 
 export default function PatientRecordPage() {
   const { id } = useParams();
   const { user } = useAuth();
   const { t, meta } = useI18n();
+  const [summary, setSummary] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    if (USE_MOCK) {
+      const found = PROFESSIONAL_PATIENTS.find((patient) => patient.id === id) || null;
+      setSummary(found);
+      setDetail(found?.id === 'user-ananya' ? createPatientRecord() : null);
+      setLoading(false);
+      return undefined;
+    }
+    setLoading(true);
+    professionalApi
+      .patients()
+      .then((list) => {
+        const found = list.find((patient) => patient.id === id) || null;
+        if (active) setSummary(found);
+        if (!found) return null;
+        return professionalApi.patient(id);
+      })
+      .then((record) => {
+        if (active) setDetail(record || null);
+      })
+      .catch(() => {
+        if (active) {
+          setSummary(null);
+          setDetail(null);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id]);
 
   if (!user?.verified) {
     return (
@@ -39,7 +80,7 @@ export default function PatientRecordPage() {
     );
   }
 
-  const summary = PROFESSIONAL_PATIENTS.find((patient) => patient.id === id);
+  if (loading) return <PageLoader label={t('common.loading')} />;
 
   if (!summary) {
     return (
@@ -62,8 +103,6 @@ export default function PatientRecordPage() {
       </div>
     );
   }
-
-  const detail = summary.id === 'user-ananya' ? createPatientRecord() : null;
 
   return (
     <div>

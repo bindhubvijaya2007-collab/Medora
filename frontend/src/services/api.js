@@ -82,6 +82,10 @@ async function request(path, { method = 'GET', body, signal, query } = {}) {
       method,
       headers: {
         Accept: 'application/json',
+        // Drives the backend's five-language responses; clinical text stays
+        // authoritative English with an explicit translation notice.
+        'Accept-Language':
+          (typeof document !== 'undefined' && document.documentElement.lang) || 'en',
         ...(body ? { 'Content-Type': 'application/json' } : {}),
         ...(session?.token ? { Authorization: `Bearer ${session.token}` } : {}),
       },
@@ -239,6 +243,18 @@ export const authApi = {
     return { verified: true, message: 'Email verified.' };
   },
 
+  async resendVerification(email) {
+    if (!USE_MOCK) {
+      return request('/auth/email/resend', { method: 'POST', body: { email } });
+    }
+    await wait(420);
+    return {
+      sent: true,
+      verificationToken: null,
+      message: 'Verification instructions generated. This demo does not send email.',
+    };
+  },
+
   async changePassword({ currentPassword, newPassword }) {
     if (!USE_MOCK) {
       return request('/auth/password/change', { method: 'POST', body: { currentPassword, newPassword } });
@@ -345,6 +361,15 @@ export const medicineApi = {
     if (!USE_MOCK) return request('/medicines/search', { query: { q: query } });
     await wait(320);
     return clone(searchMedicines(MEDICINES, query));
+  },
+
+  async list(limit = 100) {
+    if (!USE_MOCK) {
+      const payload = await request('/medicines', { query: { limit } });
+      return payload?.items || [];
+    }
+    await wait(260);
+    return clone(MEDICINES);
   },
 
   async getById(id) {
@@ -628,6 +653,23 @@ export const reportsApi = {
     };
   },
 
+  async downloadPdf(reportId) {
+    if (USE_MOCK) return null;
+    const session = loadSession();
+    const response = await fetch(`${BASE_URL}/reports/${reportId}/pdf`, {
+      headers: {
+        Accept: 'application/pdf',
+        'Accept-Language':
+          (typeof document !== 'undefined' && document.documentElement.lang) || 'en',
+        ...(session?.token ? { Authorization: `Bearer ${session.token}` } : {}),
+      },
+    });
+    if (!response.ok) {
+      throw new ApiError('The PDF could not be downloaded.', { status: response.status });
+    }
+    return response.blob();
+  },
+
   async share({ reportId, professionalId, consent, period }) {
     if (!USE_MOCK) {
       return request(`/reports/${reportId}/share`, {
@@ -662,7 +704,28 @@ const availabilityFor = (pharmacy, medicineId) => {
 export const pharmacyApi = {
   async search({ query = '', medicineId = '', ingredient = '' } = {}) {
     if (!USE_MOCK) {
-      return request('/pharmacies/search', { query: { q: query, medicineId, ingredient } });
+      const payload = await request('/pharmacies/search', {
+        query: { q: query, medicineId, ingredient },
+      });
+      // The API returns availability fields on each pharmacy; the UI expects a
+      // nested `availability` object, so normalise it here.
+      return {
+        ...payload,
+        pharmacies: (payload?.pharmacies || []).map((pharmacy) => ({
+          ...pharmacy,
+          availability:
+            pharmacy.availability ||
+            {
+              status: pharmacy.status || 'unknown',
+              statusLabel: pharmacy.statusLabel,
+              updatedAt: pharmacy.updatedAt,
+              stale: Boolean(pharmacy.stale),
+              verified: Boolean(pharmacy.verified),
+              source: pharmacy.source,
+              note: pharmacy.note,
+            },
+        })),
+      };
     }
     await wait(480);
     const medicine = medicineId ? findMedicine(medicineId) : null;
@@ -692,13 +755,60 @@ export const pharmacyApi = {
   },
 
   async availability(medicineId) {
-    if (!USE_MOCK) return request('/pharmacies/availability', { query: { medicineId } });
+    if (!USE_MOCK) {
+      const rows = await request('/pharmacies/availability', { query: { medicineId } });
+      return (rows || []).map((row) => ({
+        ...row,
+        availability: row.availability || {
+          status: row.status || 'unknown',
+          statusLabel: row.statusLabel,
+          updatedAt: row.updatedAt,
+          stale: Boolean(row.stale),
+          verified: Boolean(row.verified),
+          source: row.source,
+          note: row.note,
+        },
+      }));
+    }
     await wait(360);
     return PHARMACIES.map((pharmacy) => ({
       pharmacyId: pharmacy.id,
       name: pharmacy.name,
       ...availabilityFor(pharmacy, medicineId),
     }));
+  },
+};
+
+/* ------------------------------------------------------------ professionals */
+export const professionalApi = {
+  async list() {
+    if (!USE_MOCK) return request('/professionals');
+    await wait(220);
+    return clone(PROFESSIONALS.filter((professional) => professional.verified));
+  },
+
+  async patients() {
+    if (!USE_MOCK) return request('/professional/patients');
+    await wait(320);
+    return clone(PROFESSIONAL_PATIENTS);
+  },
+
+  async patient(patientId) {
+    if (!USE_MOCK) return request(`/records/${patientId}`);
+    await wait(320);
+    if (patientId !== 'user-ananya') {
+      throw new ApiError('This patient record is not shared with your account.', { status: 403 });
+    }
+    return createPatientRecord();
+  },
+
+  async overview() {
+    if (!USE_MOCK) return request('/professional/overview');
+    await wait(260);
+    return {
+      patients: PROFESSIONAL_PATIENTS.length,
+      openReviews: PROFESSIONAL_PATIENTS.reduce((sum, patient) => sum + patient.openFindings, 0),
+    };
   },
 };
 
@@ -727,8 +837,16 @@ export const syncApi = {
     return { lastSync: new Date().toISOString(), pending: 0, online: navigator.onLine };
   },
 
+  async download(types = []) {
+    if (!USE_MOCK) {
+      return request('/sync/download', { query: { types: types.join(',') } });
+    }
+    await wait(320);
+    return createPatientRecord();
+  },
+
   async sync() {
-    if (!USE_MOCK) return request('/sync', { method: 'POST' });
+    if (!USE_MOCK) return request('/sync', { method: 'POST', body: { records: [] } });
     await wait(700);
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       throw new ApiError('Synchronisation needs an internet connection.', { code: 'network', status: 0 });
@@ -876,6 +994,7 @@ export const api = {
   reports: reportsApi,
   pharmacy: pharmacyApi,
   records: recordsApi,
+  professionals: professionalApi,
   sync: syncApi,
   notifications: notificationsApi,
   reviews: reviewsApi,

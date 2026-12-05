@@ -31,7 +31,7 @@ import {
   SeverityBadge,
   SourceLine,
 } from '../../components/shared/Clinical';
-import { MEDICINES } from '../../services/mockData';
+import { useCatalogue } from '../../hooks/useCatalogue';
 import { interactionApi } from '../../services/api';
 import { formatDate } from '../../utils/format';
 
@@ -43,6 +43,7 @@ const OVERALL_CONFIG = {
 };
 
 export default function InteractionCheckerPage() {
+  const { medicines } = useCatalogue();
   const { t, tEnglish, meta } = useI18n();
   const { record, loading, logInteractionCheck, addMedication } = useData();
 
@@ -58,7 +59,7 @@ export default function InteractionCheckerPage() {
 
   const addSelected = () => {
     if (!pick) return;
-    const medicine = MEDICINES.find((item) => item.id === pick);
+    const medicine = medicines.find((item) => item.id === pick);
     if (!medicine || selected.some((item) => item.id === pick)) return;
     setSelected((current) => [...current, medicine]);
     setPick('');
@@ -67,7 +68,7 @@ export default function InteractionCheckerPage() {
 
   const loadCurrentMedications = () => {
     const current = record.medications
-      .map((medication) => MEDICINES.find((medicine) => medicine.id === medication.medicineId))
+      .map((medication) => medicines.find((medicine) => medicine.id === medication.medicineId))
       .filter(Boolean);
     setSelected(current.slice(0, 6));
     setPick('');
@@ -147,7 +148,7 @@ export default function InteractionCheckerPage() {
                 </label>
                 <MedicineSelect
                   id="interaction-medicine"
-                  medicines={MEDICINES}
+                  medicines={medicines}
                   value={pick}
                   onChange={setPick}
                   excludeIds={selected.map((item) => item.id)}

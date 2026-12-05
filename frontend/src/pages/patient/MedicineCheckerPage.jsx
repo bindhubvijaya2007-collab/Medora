@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -34,7 +34,7 @@ import {
   SeverityBadge,
   SourceLine,
 } from '../../components/shared/Clinical';
-import { MEDICINES } from '../../services/mockData';
+import { useCatalogue } from '../../hooks/useCatalogue';
 import { medicineApi } from '../../services/api';
 import { formatDate } from '../../utils/format';
 
@@ -66,11 +66,16 @@ const RESULT_CONFIG = {
 };
 
 export default function MedicineCheckerPage() {
+  const { medicines } = useCatalogue();
   const { t, language, meta } = useI18n();
   const { record, loading, addMedication, logAllergyCheck } = useData();
 
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState(MEDICINES);
+  const [results, setResults] = useState(medicines);
+
+  useEffect(() => {
+    setResults(medicines);
+  }, [medicines]);
   const [searching, setSearching] = useState(false);
   const [searched, setSearched] = useState(false);
   const [selected, setSelected] = useState(null);
@@ -88,7 +93,7 @@ export default function MedicineCheckerPage() {
     setError('');
     try {
       const list = await medicineApi.search(query.trim());
-      setResults(query.trim() ? list : MEDICINES);
+      setResults(query.trim() ? list : medicines);
       setSearched(true);
     } catch {
       setError(t('common.errorGeneric'));

@@ -20,7 +20,7 @@ import {
   MedicineSelect,
   SourceLine,
 } from '../../components/shared/Clinical';
-import { MEDICINES } from '../../services/mockData';
+import { useCatalogue } from '../../hooks/useCatalogue';
 import { duplicationApi } from '../../services/api';
 import { formatDate } from '../../utils/format';
 
@@ -32,6 +32,7 @@ const CATEGORY_CONFIG = {
 };
 
 export default function DuplicationDetectorPage() {
+  const { medicines } = useCatalogue();
   const { t, meta } = useI18n();
   const { record, loading, logDuplicationCheck } = useData();
   const [firstId, setFirstId] = useState('');
@@ -43,8 +44,8 @@ export default function DuplicationDetectorPage() {
   if (loading && !record) return <PageLoader label={t('common.loading')} />;
   if (!record) return <EmptyState title={t('common.noData')} />;
 
-  const first = MEDICINES.find((medicine) => medicine.id === firstId);
-  const second = MEDICINES.find((medicine) => medicine.id === secondId);
+  const first = medicines.find((medicine) => medicine.id === firstId);
+  const second = medicines.find((medicine) => medicine.id === secondId);
 
   const runCheck = async () => {
     if (!firstId || !secondId) {
@@ -95,7 +96,7 @@ export default function DuplicationDetectorPage() {
               </label>
               <MedicineSelect
                 id="duplication-first"
-                medicines={MEDICINES}
+                medicines={medicines}
                 value={firstId}
                 onChange={(value) => {
                   setFirstId(value);
@@ -116,7 +117,7 @@ export default function DuplicationDetectorPage() {
               </label>
               <MedicineSelect
                 id="duplication-second"
-                medicines={MEDICINES}
+                medicines={medicines}
                 value={secondId}
                 onChange={(value) => {
                   setSecondId(value);

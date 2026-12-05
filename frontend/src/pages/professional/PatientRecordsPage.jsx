@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, ShieldAlert, Users } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
@@ -14,12 +14,30 @@ import {
 } from '../../components/ui';
 import { DemoNotice, VerifiedBadge } from '../../components/shared/Clinical';
 import { PROFESSIONAL_PATIENTS } from '../../services/mockData';
+import { professionalApi, USE_MOCK } from '../../services/api';
 import { formatDate } from '../../utils/format';
 
 export default function PatientRecordsPage() {
   const { user } = useAuth();
   const { t, meta } = useI18n();
   const [query, setQuery] = useState('');
+  const [patients, setPatients] = useState(USE_MOCK ? PROFESSIONAL_PATIENTS : []);
+
+  useEffect(() => {
+    if (USE_MOCK) return undefined;
+    let active = true;
+    professionalApi
+      .patients()
+      .then((list) => {
+        if (active) setPatients(list);
+      })
+      .catch(() => {
+        if (active) setPatients([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (!user?.verified) {
     return (
@@ -35,7 +53,7 @@ export default function PatientRecordsPage() {
     );
   }
 
-  const rows = PROFESSIONAL_PATIENTS.filter((patient) => {
+  const rows = patients.filter((patient) => {
     const haystack = `${patient.name} ${patient.conditions.join(' ')}`.toLowerCase();
     return haystack.includes(query.trim().toLowerCase());
   });

@@ -21,7 +21,7 @@ import {
   Textarea,
 } from '../../components/ui';
 import { DemoNotice, DisclaimerNote, MedicineSelect } from '../../components/shared/Clinical';
-import { MEDICINES } from '../../services/mockData';
+import { useCatalogue } from '../../hooks/useCatalogue';
 import { formatDate, formatTime } from '../../utils/format';
 
 const EMPTY_FORM = {
@@ -36,6 +36,7 @@ const EMPTY_FORM = {
 };
 
 export default function RemindersPage() {
+  const { medicines } = useCatalogue();
   const { t, meta } = useI18n();
   const { record, loading, addReminder, updateReminder, removeReminder } = useData();
   const { toast } = useToast();
@@ -57,7 +58,7 @@ export default function RemindersPage() {
     setErrors(next);
     if (Object.keys(next).length) return;
 
-    const medicine = MEDICINES.find((item) => item.id === form.medicineId);
+    const medicine = medicines.find((item) => item.id === form.medicineId);
     setSaving(true);
     try {
       await addReminder({
@@ -221,10 +222,10 @@ export default function RemindersPage() {
           <Field label={t('reminders.medicine')} htmlFor="reminder-medicine" required error={errors.medicineId} className="sm:col-span-2">
             <MedicineSelect
               id="reminder-medicine"
-              medicines={MEDICINES}
+              medicines={medicines}
               value={form.medicineId}
               onChange={(value) => {
-                const medicine = MEDICINES.find((item) => item.id === value);
+                const medicine = medicines.find((item) => item.id === value);
                 setForm({ ...form, medicineId: value, dose: form.dose || medicine?.strength || '' });
               }}
             />

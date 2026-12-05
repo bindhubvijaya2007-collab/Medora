@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   Activity,
@@ -47,6 +47,7 @@ import {
   MEDICINES,
   SYSTEM_ERRORS,
 } from '../../services/mockData';
+import { adminApi, medicineApi, USE_MOCK } from '../../services/api';
 import { downloadJson } from '../../utils/export';
 import { formatDate } from '../../utils/format';
 
@@ -70,11 +71,62 @@ export default function AdminDashboard() {
   const tab = TABS.some((item) => item.id === params.get('tab')) ? params.get('tab') : 'overview';
   const setTab = (id) => setParams({ tab: id }, { replace: true });
 
-  const [users, setUsers] = useState(ADMIN_USERS);
+  const [users, setUsers] = useState(USE_MOCK ? ADMIN_USERS : []);
+  const [overview, setOverview] = useState(null);
+  const [activity, setActivity] = useState(USE_MOCK ? ADMIN_ACTIVITY : []);
+  const [auditLogs, setAuditLogs] = useState(USE_MOCK ? AUDIT_LOGS : []);
+  const [sources, setSources] = useState(USE_MOCK ? DATA_SOURCES : []);
+  const [ingestionRuns, setIngestionRuns] = useState(USE_MOCK ? INGESTION_RUNS : []);
+  const [errors, setErrors] = useState(USE_MOCK ? SYSTEM_ERRORS : []);
+  const [consents, setConsents] = useState(
+    USE_MOCK
+      ? CONSENT_SUMMARY
+      : {
+          totalUsers: 0,
+          healthConsentGranted: 0,
+          sharingConsentGranted: 0,
+          researchConsentGranted: 0,
+          deletionRequestsOpen: 0,
+        }
+  );
+  const [interactions, setInteractions] = useState(USE_MOCK ? INTERACTIONS : []);
+  const [medicines, setMedicines] = useState(USE_MOCK ? MEDICINES : []);
   const [roleFilter, setRoleFilter] = useState('all');
   const [managing, setManaging] = useState(null);
   const [manageDraft, setManageDraft] = useState({ role: 'patient', verified: false, status: 'active' });
   const [catalogueQuery, setCatalogueQuery] = useState('');
+
+  useEffect(() => {
+    if (USE_MOCK) return undefined;
+    let active = true;
+    Promise.allSettled([
+      adminApi.overview(),
+      adminApi.users(),
+      adminApi.activity(),
+      adminApi.auditLogs(),
+      adminApi.sources(),
+      adminApi.ingestion(),
+      adminApi.errors(),
+      adminApi.consents(),
+      medicineApi.list(),
+    ]).then((results) => {
+      if (!active) return;
+      const [overviewRes, usersRes, activityRes, logsRes, sourcesRes, ingestRes, errorsRes, consentsRes, medicinesRes] =
+        results;
+      if (overviewRes.status === 'fulfilled' && overviewRes.value) setOverview(overviewRes.value);
+      if (usersRes.status === 'fulfilled') setUsers(usersRes.value || []);
+      if (activityRes.status === 'fulfilled') setActivity(activityRes.value || []);
+      if (logsRes.status === 'fulfilled') setAuditLogs(logsRes.value || []);
+      if (sourcesRes.status === 'fulfilled') setSources(sourcesRes.value || []);
+      if (ingestRes.status === 'fulfilled') setIngestionRuns(ingestRes.value || []);
+      if (errorsRes.status === 'fulfilled') setErrors(errorsRes.value || []);
+      if (consentsRes.status === 'fulfilled' && consentsRes.value) setConsents(consentsRes.value);
+      if (medicinesRes.status === 'fulfilled') setMedicines(medicinesRes.value || []);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const coverage = useMemo(() => coverageByLanguage(), []);
   const averageCoverage = Math.round(coverage.reduce((sum, item) => sum + item.coverage, 0) / coverage.length);
@@ -83,7 +135,7 @@ export default function AdminDashboard() {
 
   const filteredUsers = users.filter((user) => (roleFilter === 'all' ? true : user.role === roleFilter));
 
-  const filteredMedicines = MEDICINES.filter((medicine) => {
+  const filteredMedicines = medicines.filter((medicine) => {
     const haystack = `${medicine.brand} ${medicine.name} ${medicine.activeIngredients.join(' ')}`.toLowerCase();
     return haystack.includes(catalogueQuery.trim().toLowerCase());
   });
@@ -93,14 +145,27 @@ export default function AdminDashboard() {
     setManageDraft({ role: user.role, verified: user.verified, status: user.status });
   };
 
-  const saveManage = () => {
-    setUsers((current) => current.map((user) => (user.id === managing.id ? { ...user, ...manageDraft } : user)));
-    setManaging(null);
-    toast.success(t('common.saved'));
+  const saveManage = async () => {
+    if (!managing) return;
+    try {
+      if (!USE_MOCK) {
+        if (manageDraft.role !== managing.role) {
+          await adminApi.updateRole(managing.id, manageDraft.role);
+        }
+        if (Boolean(manageDraft.verified) !== Boolean(managing.verified)) {
+          await adminApi.verifyProfessional(managing.id, Boolean(manageDraft.verified));
+        }
+      }
+      setUsers((current) => current.map((user) => (user.id === managing.id ? { ...user, ...manageDraft } : user)));
+      setManaging(null);
+      toast.success(t('common.saved'));
+    } catch {
+      toast.error(t('common.errorGeneric'));
+    }
   };
 
   const exportAudit = () => {
-    downloadJson(AUDIT_LOGS, 'medora-audit-log.json');
+    downloadJson(auditLogs, 'medora-audit-log.json');
     toast.success(t('common.download'));
   };
 
@@ -110,7 +175,7 @@ export default function AdminDashboard() {
         eyebrow={t('nav.administration')}
         title={t('admin.title')}
         description={t('dashboard.adminSubtitle')}
-        actions={<Badge tone="purple">{t('common.demoData')}</Badge>}
+        actions={<Badge tone="purple">{overview?.environment || t('common.demoData')}</Badge>}
       />
 
       <DemoNotice className="mb-5" />
@@ -144,7 +209,7 @@ export default function AdminDashboard() {
                 <div className="grid grid-cols-2 gap-3">
                   {[
                     { label: t('admin.uptime'), value: '99.94%' },
-                    { label: t('admin.openErrors'), value: SYSTEM_ERRORS.filter((error) => error.status === 'open').length },
+                    { label: t('admin.openErrors'), value: errors.filter((error) => error.status === 'open').length },
                     { label: t('admin.environment'), value: t('admin.staging') },
                     { label: t('admin.mode'), value: t('admin.mockMode') },
                   ].map((item) => (
@@ -162,7 +227,7 @@ export default function AdminDashboard() {
               <CardHeader title={t('admin.activityFeed')} icon={ScrollText} />
               <CardBody>
                 <ul className="divide-y divide-slate-100">
-                  {ADMIN_ACTIVITY.map((item) => (
+                  {activity.map((item) => (
                     <li key={item.id} className="py-2.5 first:pt-0 last:pb-0">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-[12px] font-medium text-ink">{item.label}</p>
@@ -180,7 +245,7 @@ export default function AdminDashboard() {
               <CardBody>
                 <DataTable
                   caption={t('admin.ingestion')}
-                  rows={INGESTION_RUNS}
+                  rows={ingestionRuns}
                   columns={[
                     { key: 'dataset', header: t('admin.sourceName'), render: (row) => <span className="text-[11px]">{row.dataset}</span> },
                     {
@@ -204,7 +269,7 @@ export default function AdminDashboard() {
               <CardBody>
                 <DataTable
                   caption={t('admin.errors')}
-                  rows={SYSTEM_ERRORS}
+                  rows={errors}
                   columns={[
                     {
                       key: 'service',
@@ -306,9 +371,9 @@ export default function AdminDashboard() {
       {tab === 'catalogue' && (
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-3">
-            <StatCard label={t('admin.catalogue')} value={MEDICINES.length} icon={Pill} tone="brand" />
-            <StatCard label={t('admin.ingredients')} value={new Set(MEDICINES.flatMap((item) => item.activeIngredients)).size} icon={FlaskConical} tone="teal" />
-            <StatCard label={t('admin.dataQuality')} value={INTERACTIONS.length} note={t('admin.catalogue')} icon={Database} tone="amber" />
+            <StatCard label={t('admin.catalogue')} value={medicines.length} icon={Pill} tone="brand" />
+            <StatCard label={t('admin.ingredients')} value={new Set(medicines.flatMap((item) => item.activeIngredients || [])).size} icon={FlaskConical} tone="teal" />
+            <StatCard label={t('admin.dataQuality')} value={interactions.length} note={t('admin.catalogue')} icon={Database} tone="amber" />
           </div>
 
           <Card>
@@ -369,7 +434,7 @@ export default function AdminDashboard() {
             <CardBody>
               <DataTable
                 caption={t('admin.dataSources')}
-                rows={INTERACTIONS}
+                rows={interactions}
                 columns={[
                   {
                     key: 'ingredients',
@@ -401,7 +466,7 @@ export default function AdminDashboard() {
             <CardBody>
               <DataTable
                 caption={t('admin.dataSources')}
-                rows={DATA_SOURCES}
+                rows={sources}
                 columns={[
                   {
                     key: 'name',
@@ -433,7 +498,7 @@ export default function AdminDashboard() {
             <CardBody>
               <DataTable
                 caption={t('admin.ingestion')}
-                rows={INGESTION_RUNS}
+                rows={ingestionRuns}
                 columns={[
                   { key: 'dataset', header: t('admin.sourceName'), render: (row) => row.dataset },
                   { key: 'started', header: t('common.date'), render: (row) => row.started },
@@ -505,7 +570,7 @@ export default function AdminDashboard() {
             <CardBody>
               <DataTable
                 caption={t('admin.auditLogs')}
-                rows={AUDIT_LOGS}
+                rows={auditLogs}
                 columns={[
                   { key: 'actor', header: t('admin.auditActor'), render: (row) => row.actor },
                   {
@@ -526,7 +591,7 @@ export default function AdminDashboard() {
             <CardBody>
               <DataTable
                 caption={t('admin.errors')}
-                rows={SYSTEM_ERRORS}
+                rows={errors}
                 columns={[
                   { key: 'service', header: t('admin.sourceName'), render: (row) => row.service },
                   { key: 'message', header: t('common.details'), render: (row) => row.message },
@@ -546,10 +611,10 @@ export default function AdminDashboard() {
       {tab === 'privacy' && (
         <div className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label={t('admin.consentSummary')} value={CONSENT_SUMMARY.totalUsers} icon={Users} tone="brand" />
-            <StatCard label={t('settings.healthConsent')} value={CONSENT_SUMMARY.healthConsentGranted} icon={ShieldCheck} tone="emerald" />
-            <StatCard label={t('settings.sharingConsent')} value={CONSENT_SUMMARY.sharingConsentGranted} icon={ShieldCheck} tone="teal" />
-            <StatCard label={t('admin.pendingVerifications')} value={CONSENT_SUMMARY.deletionRequestsOpen} note={t('profile.deleteRequested')} icon={AlertTriangle} tone="amber" />
+            <StatCard label={t('admin.consentSummary')} value={consents.totalUsers} icon={Users} tone="brand" />
+            <StatCard label={t('settings.healthConsent')} value={consents.healthConsentGranted} icon={ShieldCheck} tone="emerald" />
+            <StatCard label={t('settings.sharingConsent')} value={consents.sharingConsentGranted} icon={ShieldCheck} tone="teal" />
+            <StatCard label={t('admin.pendingVerifications')} value={consents.deletionRequestsOpen} note={t('profile.deleteRequested')} icon={AlertTriangle} tone="amber" />
           </div>
 
           <Card>
@@ -559,10 +624,10 @@ export default function AdminDashboard() {
               <p className="text-[11px] leading-relaxed text-ink-mute">{t('legal.privacyBody')}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {[
-                  { label: t('settings.healthConsent'), value: CONSENT_SUMMARY.healthConsentGranted },
-                  { label: t('settings.sharingConsent'), value: CONSENT_SUMMARY.sharingConsentGranted },
-                  { label: t('settings.researchConsent'), value: CONSENT_SUMMARY.researchConsentGranted },
-                  { label: t('settings.deleteRequestSubmitted'), value: CONSENT_SUMMARY.deletionRequestsOpen },
+                  { label: t('settings.healthConsent'), value: consents.healthConsentGranted },
+                  { label: t('settings.sharingConsent'), value: consents.sharingConsentGranted },
+                  { label: t('settings.researchConsent'), value: consents.researchConsentGranted },
+                  { label: t('settings.deleteRequestSubmitted'), value: consents.deletionRequestsOpen },
                 ].map((item) => (
                   <div key={item.label} className="flex items-center justify-between rounded-lg border border-slate-200 p-3">
                     <span className="text-[11px] text-ink-soft">{item.label}</span>

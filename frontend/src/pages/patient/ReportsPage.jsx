@@ -32,7 +32,7 @@ import {
 } from '../../components/ui';
 import { DataOriginBadge, DemoNotice, DisclaimerNote, SourceLine } from '../../components/shared/Clinical';
 import { SHARE_RECIPIENTS } from '../../services/mockData';
-import { reportsApi } from '../../services/api';
+import { reportsApi, professionalApi, USE_MOCK } from '../../services/api';
 import { formatDate, formatDateTime } from '../../utils/format';
 import { downloadCsv, downloadJson, htmlTable, printHtmlDocument, reportHtml } from '../../utils/export';
 
@@ -58,6 +58,23 @@ export default function ReportsPage() {
   const [sharing, setSharing] = useState(false);
   const [shareMessage, setShareMessage] = useState('');
   const [saved, setSaved] = useState(false);
+  const [recipients, setRecipients] = useState(USE_MOCK ? SHARE_RECIPIENTS : []);
+
+  useEffect(() => {
+    if (USE_MOCK) return undefined;
+    let active = true;
+    professionalApi
+      .list()
+      .then((list) => {
+        if (active) setRecipients(list);
+      })
+      .catch(() => {
+        if (active) setRecipients([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const generate = useCallback(
     async (range = period) => {
@@ -208,7 +225,24 @@ export default function ReportsPage() {
     `;
   };
 
-  const downloadPdf = () => {
+  const downloadPdf = async () => {
+    if (!report) return;
+    if (!USE_MOCK && report.reportId) {
+      try {
+        const blob = await reportsApi.downloadPdf(report.reportId);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `medora-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        return;
+      } catch {
+        // Fall through to the printable report if the API PDF is unavailable.
+      }
+    }
     printHtmlDocument({
       title: `${t('reports.pdfTitle')} — ${report?.patient?.name || ''}`,
       bodyHtml: printableHtml(),
@@ -617,9 +651,9 @@ export default function ReportsPage() {
               onChange={(event) => setShare({ ...share, professionalId: event.target.value })}
             >
               <option value="">{t('common.select')}</option>
-              {SHARE_RECIPIENTS.map((professional) => (
+              {recipients.map((professional) => (
                 <option key={professional.id} value={professional.id}>
-                  {professional.name} — {professional.specialty}
+                  {professional.name} — {professional.specialty || professional.role}
                 </option>
               ))}
             </Select>

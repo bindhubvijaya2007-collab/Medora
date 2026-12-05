@@ -16,12 +16,34 @@ export default function VerifyEmailPage() {
   const [status, setStatus] = useState(user?.emailVerified ? 'verified' : 'pending');
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
+  const [verificationToken, setVerificationToken] = useState(() => {
+    try {
+      return window.sessionStorage.getItem('medora.verificationToken') || '';
+    } catch {
+      return '';
+    }
+  });
+
+  const storeToken = (token) => {
+    setVerificationToken(token || '');
+    try {
+      if (token) window.sessionStorage.setItem('medora.verificationToken', token);
+      else window.sessionStorage.removeItem('medora.verificationToken');
+    } catch {
+      // Storage may be unavailable; the token remains in memory for this page.
+    }
+  };
 
   const verify = async () => {
+    if (!verificationToken) {
+      toast.info(t('auth.verificationSent'));
+      return;
+    }
     setVerifying(true);
     try {
-      await authApi.verifyEmail({ code: 'demo' });
-      updateUser({ emailVerified: true });
+      await authApi.verifyEmail({ code: verificationToken });
+      storeToken('');
+      if (user) updateUser({ emailVerified: true });
       setStatus('verified');
       toast.success(t('auth.verifiedEmail'));
     } catch {
@@ -31,12 +53,17 @@ export default function VerifyEmailPage() {
     }
   };
 
-  const resend = () => {
+  const resend = async () => {
     setResending(true);
-    window.setTimeout(() => {
-      setResending(false);
+    try {
+      const result = await authApi.resendVerification(email);
+      if (result?.verificationToken) storeToken(result.verificationToken);
       toast.info(t('auth.verificationSent'));
-    }, 600);
+    } catch {
+      toast.error(t('common.errorGeneric'));
+    } finally {
+      setResending(false);
+    }
   };
 
   return (
@@ -95,7 +122,7 @@ export default function VerifyEmailPage() {
       </div>
 
       <p className="mt-6 text-[11px] leading-relaxed text-ink-mute">
-        Email verification is simulated in this Phase 1 prototype. No message is actually sent.
+        In this prototype, email delivery may be simulated. The backend requires verification before a real API sign-in. No clinical data is included in verification messages.
       </p>
     </div>
   );

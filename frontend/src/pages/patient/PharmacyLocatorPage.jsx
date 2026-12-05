@@ -26,7 +26,7 @@ import {
   Select,
 } from '../../components/ui';
 import { DemoNotice, DisclaimerNote, MedicineSelect } from '../../components/shared/Clinical';
-import { MEDICINES } from '../../services/mockData';
+import { useCatalogue } from '../../hooks/useCatalogue';
 import { pharmacyApi } from '../../services/api';
 import { formatDateTime } from '../../utils/format';
 
@@ -39,6 +39,7 @@ const STATUS_LABELS = {
 };
 
 export default function PharmacyLocatorPage() {
+  const { medicines } = useCatalogue();
   const { t, meta } = useI18n();
   const [medicineId, setMedicineId] = useState('');
   const [query, setQuery] = useState('');
@@ -87,7 +88,7 @@ export default function PharmacyLocatorPage() {
           <Field label={t('pharmacy.searchByIngredient')} htmlFor="pharmacy-medicine">
             <MedicineSelect
               id="pharmacy-medicine"
-              medicines={MEDICINES}
+              medicines={medicines}
               value={medicineId}
               onChange={(value) => {
                 setMedicineId(value);

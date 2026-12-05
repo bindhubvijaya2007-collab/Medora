@@ -26,13 +26,14 @@ import {
 } from '../../components/ui';
 import { DemoNotice, SeverityBadge, VerifiedBadge } from '../../components/shared/Clinical';
 import { PROFESSIONAL_PATIENTS } from '../../services/mockData';
-import { reviewsApi } from '../../services/api';
+import { professionalApi, reviewsApi, USE_MOCK } from '../../services/api';
 import { formatDate } from '../../utils/format';
 
 export default function ProfessionalDashboard() {
   const { user } = useAuth();
   const { t, meta } = useI18n();
   const [queue, setQueue] = useState([]);
+  const [patients, setPatients] = useState(USE_MOCK ? PROFESSIONAL_PATIENTS : []);
   const [loading, setLoading] = useState(true);
 
   const verified = Boolean(user?.verified);
@@ -43,10 +44,11 @@ export default function ProfessionalDashboard() {
       setLoading(false);
       return undefined;
     }
-    reviewsApi
-      .professionalQueue()
-      .then((data) => {
-        if (active) setQueue(data);
+    Promise.allSettled([reviewsApi.professionalQueue(), professionalApi.patients()])
+      .then(([queueResult, patientsResult]) => {
+        if (!active) return;
+        if (queueResult.status === 'fulfilled') setQueue(queueResult.value || []);
+        if (patientsResult.status === 'fulfilled') setPatients(patientsResult.value || []);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -82,7 +84,7 @@ export default function ProfessionalDashboard() {
 
   const openReviews = queue.filter((review) => review.status !== 'completed');
   const completedReviews = queue.filter((review) => review.status === 'completed');
-  const automatedFindings = PROFESSIONAL_PATIENTS.reduce((sum, patient) => sum + patient.openFindings, 0);
+  const automatedFindings = patients.reduce((sum, patient) => sum + (patient.openFindings || 0), 0);
 
   return (
     <div>
@@ -98,7 +100,7 @@ export default function ProfessionalDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label={t('dashboard.assignedPatients')}
-          value={PROFESSIONAL_PATIENTS.length}
+          value={patients.length}
           note={t('profile.dataOwnership')}
           icon={Users}
           tone="brand"
@@ -146,7 +148,7 @@ export default function ProfessionalDashboard() {
           <div className="p-4 sm:p-5">
             <DataTable
               caption={t('dashboard.assignedPatients')}
-              rows={PROFESSIONAL_PATIENTS}
+              rows={patients}
               columns={[
                 {
                   key: 'name',

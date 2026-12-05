@@ -4,6 +4,17 @@ import { clearSession, loadSession, saveSession } from '../services/storage';
 import { useI18n } from '../i18n/I18nProvider';
 
 const AuthContext = createContext(null);
+const VERIFICATION_TOKEN_KEY = 'medora.verificationToken';
+
+const rememberVerificationToken = (result) => {
+  const token = result?.verification?.token;
+  if (!token) return;
+  try {
+    window.sessionStorage.setItem(VERIFICATION_TOKEN_KEY, token);
+  } catch {
+    // The verification screen can request a new token if storage is unavailable.
+  }
+};
 
 export const ROLE_HOME = {
   patient: '/app',
@@ -38,7 +49,9 @@ export function AuthProvider({ children }) {
   const register = useCallback(
     async (payload) => {
       const result = await authApi.register(payload);
-      // Auto sign-in for the prototype so the verification screen is reachable.
+      rememberVerificationToken(result);
+      // Demo mode auto-signs in. The real API requires email verification
+      // before login, so the verification screen handles that flow.
       try {
         const signedIn = await authApi.login({
           identifier: payload.email,

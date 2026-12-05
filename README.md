@@ -1,27 +1,43 @@
 # MEDORA — Multilingual Medicine Safety Platform
 
-MEDORA is a multilingual medicine-safety and personal health-record web app for patients, doctors, pharmacists and administrators. **Phase 1 is frontend-only**: React + Vite, calling a clearly labelled mock data layer with the same interfaces a real API will use in Phase 2.
+MEDORA is a multilingual medicine-safety and personal health-record platform for patients, doctors, pharmacists and administrators. **Phase 2 adds a FastAPI backend, Supabase PostgreSQL schema with Row Level Security, transparent rule engines, data-ingestion clients, governance material and frontend integration.** The React frontend keeps its Phase 1 design; it runs against the API when `VITE_USE_MOCK_API=false` and still supports a labelled demo mode.
 
-> MEDORA provides health information and decision support. It does not diagnose conditions, prescribe treatment, validate a medicine as safe, or replace a doctor, pharmacist or emergency service. Demo data is labelled throughout; it is not live clinical information or pharmacy stock.
+> MEDORA is a **prototype**. It provides health information and decision support. It does not diagnose conditions, prescribe treatment, validate a medicine as safe, or replace a doctor, pharmacist or emergency service. Demo data is labelled throughout; it is not live clinical information or pharmacy stock.
 
 ## Stack
 
-- React 18, React Router 6, Vite 5
-- Tailwind CSS 3, `lucide-react` icons
-- Plain `fetch` transport in `src/services/api.js` (`VITE_USE_MOCK_API=false` switches to a real `VITE_API_BASE_URL`)
-- No backend, database or external service is required in this phase
+- React 18, React Router 6, Vite 5, Tailwind CSS 3
+- Python 3.11+ / FastAPI, Pydantic v2, SQLAlchemy Core + psycopg 3
+- Supabase PostgreSQL with RLS policies (`backend/app/database/migrations`)
+- Rule-based clinical engines; no ML model is trained (no approved dataset)
+- Plain `fetch` transport in `frontend/src/services/api.js` (`VITE_USE_MOCK_API=false` switches to `VITE_API_BASE_URL`)
 
 ## Run locally
+
+### Backend (API mode)
+
+```bash
+cd backend
+python -m venv .venv
+./.venv/Scripts/python.exe -m pip install -r requirements.txt   # Windows
+./.venv/Scripts/python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Set `MEDORA_DATABASE_URL` and run the SQL migrations for persistence; without
+it the API uses an in-memory repository for local work. Full setup, endpoints
+and limitations: [`backend/README.md`](backend/README.md).
+
+### Frontend
 
 ```bash
 cd frontend
 npm install
 npm run dev        # http://127.0.0.1:5173
 npm run build      # production build
-npm run preview    # preview the build
 ```
 
-Copy `frontend/.env.example` to `frontend/.env` only if you want to point the app at a real API. Never commit `.env`.
+Copy `frontend/.env.example` to `frontend/.env.local` to point the app at the
+API. Never commit `.env` files. The default demo mode needs no backend.
 
 ## Demo accounts
 
@@ -82,23 +98,27 @@ New registrations start with **empty** patient records — no health information
 ## Project structure
 
 ```
-frontend/
-  public/                  static assets
+frontend/                  React UI only (no Python)
   src/
-    components/
-      charts/              dependency-free SVG charts
-      layout/              AppLayout, AuthLayout, PublicLayout, ProtectedRoute, PageHeader
-      shared/              clinical callouts, data-origin badges, medicine select
-      ui/                  buttons, cards, forms, feedback, tables, tabs, toggle, modal
+    components/            layout, shared clinical UI, ui primitives
     context/               AuthContext, DataContext, ToastContext
-    hooks/                 online status, local storage, API resource
-    i18n/                  languages, provider, dictionaries (en, kn, hi, te, ta)
+    hooks/                 online status, local storage, API resource, catalogue
+    i18n/                  en, kn, hi, te, ta dictionaries and provider
     pages/                 admin, auth, patient, professional, public
-    services/              api.js (all service functions), mockData.js, storage.js
-    styles/                Tailwind entry
-    utils/                 formatting, validation, medicine helpers, export/print
-    App.jsx                route tree with role protection
-    main.jsx               providers
+    services/              api.js, mockData.js (demo fallback), storage.js
+
+backend/                   Python only (no React)
+  app/
+    api/                   FastAPI routers
+    core/                  config, security, authz, i18n, errors
+    database/              repository, session, migrations/*.sql
+    models/                SQLAlchemy table definitions
+    schemas/               request/response schemas
+    services/              auth, records, engines, reports, pharmacy, sync, admin
+  ai/                      guarded ML scaffolding (nothing trained)
+  data/                    DailyMed/RxNorm/openFDA ingestion + demo catalogue
+  governance/              privacy, ethics, model cards, audit catalogue
+  tests/                   60 automated tests, synthetic data only
 ```
 
 ## Languages
@@ -114,13 +134,46 @@ Exactly five languages are supported: **Kannada, English, Hindi, Telugu, Tamil**
 - Automated findings and professional decisions are visually separated with data-origin badges.
 - Protected routes enforce role access; unverified professionals cannot access patient records or record review decisions.
 
+## Data sources and AI status
+
+Only the five agreed sources are supported: **DailyMed, RxNorm, SNOMED CT,
+UMLS and openFDA FAERS**. Access and licence requirements are checked before
+any request; no content is scraped or invented.
+
+- DailyMed/RxNorm ingestion clients and a CLI exist; they require outbound
+  network access and have not been run against live services in this
+  environment.
+- SNOMED CT requires a member/affiliate licence and local release; UMLS requires
+  an API key. Both refuse to run without them.
+- FAERS reaction counts are stored as **context only** — never as proof of
+  causation, confirmed allergy or verified interaction.
+- **No ML model is trained or served.** No approved dataset/target exists; the
+  application uses transparent rule engines and reports this honestly.
+
 ## Demo data and limitations
 
-- All medicines, interactions, pharmacies, patients, staff, audit entries and stock statuses are **illustrative demo data** defined in `src/services/mockData.js`.
-- PDF export uses a print-ready document and the browser's “Save as PDF”; no PDF library or server is involved.
-- Email verification, password reset and uploads are simulated.
-- Offline downloads are stored in this browser's `localStorage`; they are not a public cache and should only be used on a private device.
-- Charts and trend lines are derived only from recorded demo data.
+- Demo medicines, interactions, pharmacies and stock statuses are
+  **illustrative** and labelled in the API/UI. They are not clinical evidence
+  and never live stock.
+- Demo-only evidence is shown as unverified and is never presented as approved
+  clinical evidence. Production requires `MEDORA_ALLOW_UNVERIFIED_EVIDENCE=false`.
+- Clinical wording is authoritative in English; kn/hi/te/ta responses carry a
+  translation notice when a verified translation is unavailable.
+- PDF reports are generated by the API (reportlab); the UI also offers a
+  printable fallback.
+- Email delivery, SMS, real pharmacy inventory and real professional
+  verification are **not configured**. Pharmacy stock is never claimed live
+  without a connected inventory source.
+- Offline downloads are stored in this browser's `localStorage`; they are not a
+  public cache and should only be used on a private device.
 - No real patient data, `.env` files or secrets are committed.
+
+## Phase 2 verification status
+
+- Backend test suite: **60 passed** (`cd backend && ./.venv/Scripts/python.exe -m pytest -q`).
+- Frontend production build: **passes** (`cd frontend && npm run build`, 703 kB chunk warning only).
+- Supabase migrations/RLS were written and reviewed but **not executed against a live project** because no credentials were supplied.
+- DailyMed/RxNorm/openFDA live ingestion was **not executed** (no outbound call was made here); SNOMED/UMLS remain disabled without licence/key.
+- The UI was not clicked through end to end against a running API in this environment; the API was exercised with FastAPI's TestClient and a live uvicorn smoke test.
 
 Repository: <https://github.com/bindhubvijaya2007-collab/Medora>
