@@ -1,0 +1,564 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import api from '../services/api';
+import { useAuth } from './AuthContext';
+import { useToast } from './ToastContext';
+import { useI18n } from '../i18n/I18nProvider';
+import {
+  cacheRecord,
+  clearDownloads,
+  getSyncMeta,
+  listDownloads,
+  loadCachedRecord,
+  removeDownload,
+  saveDownload,
+  setSyncMeta,
+} from '../services/storage';
+
+const DataContext = createContext(null);
+
+/** A new patient starts with empty records — nothing is ever fabricated. */
+const blankRecord = (user) => ({
+  patient: {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    mobile: user.mobile || '',
+    dob: '',
+    gender: '',
+    bloodGroup: '',
+    address: '',
+    memberSince: new Date().toISOString().slice(0, 10),
+    emailVerified: Boolean(user.emailVerified),
+    language: user.language || 'en',
+    emergencyContact: { name: '', relation: '', phone: '' },
+  },
+  conditions: [],
+  allergies: [],
+  medications: [],
+  previousMedications: [],
+  measurements: [],
+  documents: [],
+  screeningHistory: [],
+  allergyChecks: [],
+  interactionChecks: [],
+  duplicationChecks: [],
+  reminders: [],
+  notifications: [],
+  reviews: [],
+  alerts: [],
+  consents: [
+    {
+      id: 'consent-health',
+      label: 'Health data processing for medicine safety features',
+      status: 'granted',
+      updatedOn: new Date().toISOString().slice(0, 10),
+      required: true,
+    },
+    {
+      id: 'consent-sharing',
+      label: 'Share selected records with verified professionals',
+      status: 'withdrawn',
+      updatedOn: new Date().toISOString().slice(0, 10),
+      required: false,
+    },
+  ],
+  sessions: [],
+  preferences: {
+    emailNotifications: true,
+    smsNotifications: false,
+    inAppNotifications: true,
+    medicationReminders: true,
+    productUpdates: false,
+    lowDataMode: false,
+  },
+});
+
+export function DataProvider({ children }) {
+  const { user } = useAuth();
+  const { t } = useI18n();
+  const { toast } = useToast();
+
+  const [record, setRecord] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [pending, setPending] = useState(0);
+  const [lastSync, setLastSync] = useState(null);
+  const [downloads, setDownloads] = useState([]);
+
+  /* ------------------------------------------------------------- initial load */
+  useEffect(() => {
+    if (!user || user.role !== 'patient') {
+      setRecord(null);
+      setLoading(false);
+      setError(null);
+      setDownloads([]);
+      return undefined;
+    }
+
+    let active = true;
+    const cached = loadCachedRecord(user.id);
+    const meta = getSyncMeta(user.id);
+
+    if (cached) setRecord(cached);
+    setLoading(!cached);
+    setError(null);
+    setPending(meta.pending || 0);
+    setLastSync(meta.lastSync || null);
+    setDownloads(listDownloads(user.id));
+
+    const loader =
+      user.id === 'user-ananya' ? api.records.getMine() : Promise.resolve(blankRecord(user));
+
+    loader
+      .then((remote) => {
+        if (!active) return;
+        const merged = cached
+          ? { ...remote, ...cached, patient: { ...remote.patient, ...cached.patient } }
+          : remote;
+        setRecord(merged);
+        cacheRecord(user.id, merged);
+        setLoading(false);
+        if (!meta.lastSync) {
+          const now = new Date().toISOString();
+          setLastSync(now);
+          setSyncMeta(user.id, { lastSync: now, pending: meta.pending || 0 });
+        }
+      })
+      .catch((loadError) => {
+        if (!active) return;
+        setError(loadError);
+        setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, user?.role]);
+
+  const markPending = useCallback(() => {
+    if (!user?.id) return;
+    setPending((current) => {
+      const next = current + 1;
+      setSyncMeta(user.id, { lastSync, pending: next });
+      return next;
+    });
+  }, [user?.id, lastSync]);
+
+  /** Apply a local change, persist it, and flag it for synchronisation. */
+  const commit = useCallback(
+    (updater, { mark = true } = {}) => {
+      setRecord((current) => {
+        if (!current) return current;
+        const next = typeof updater === 'function' ? updater(current) : updater;
+        if (user?.id) cacheRecord(user.id, next);
+        return next;
+      });
+      if (mark) markPending();
+    },
+    [user?.id, markPending]
+  );
+
+  /* ---------------------------------------------------------------- allergies */
+  const addAllergy = useCallback(
+    async (payload) => {
+      const created = await api.allergies.create(payload);
+      commit((current) => ({ ...current, allergies: [created, ...current.allergies] }));
+      toast.success(t('allergy.added'));
+      return created;
+    },
+    [commit, toast, t]
+  );
+
+  const updateAllergy = useCallback(
+    async (id, changes) => {
+      await api.allergies.update(id, changes);
+      commit((current) => ({
+        ...current,
+        allergies: current.allergies.map((item) => (item.id === id ? { ...item, ...changes } : item)),
+      }));
+      toast.success(t('allergy.updated'));
+    },
+    [commit, toast, t]
+  );
+
+  const removeAllergy = useCallback(
+    async (id) => {
+      await api.allergies.remove(id);
+      commit((current) => ({
+        ...current,
+        allergies: current.allergies.filter((item) => item.id !== id),
+      }));
+      toast.success(t('allergy.removed'));
+    },
+    [commit, toast, t]
+  );
+
+  /* -------------------------------------------------------------- medications */
+  const addMedication = useCallback(
+    async ({ medicine, dosage, frequency, times, source = 'patient' }) => {
+      const created = await api.medications.add({
+        medicineId: medicine.id,
+        name: medicine.name,
+        brand: medicine.brand,
+        strength: medicine.strength,
+        form: medicine.form,
+        dosage,
+        frequency,
+        times,
+        startedOn: new Date().toISOString().slice(0, 10),
+        prescribedBy: source === 'patient' ? 'Patient' : 'Professional',
+        source,
+      });
+      commit((current) => ({ ...current, medications: [...current.medications, created] }));
+      toast.success(t('medicine.addedToMeds'));
+      return created;
+    },
+    [commit, toast, t]
+  );
+
+  const removeMedication = useCallback(
+    async (id) => {
+      await api.medications.remove(id);
+      commit((current) => ({
+        ...current,
+        medications: current.medications.filter((item) => item.id !== id),
+      }));
+      toast.success(t('common.removed'));
+    },
+    [commit, toast, t]
+  );
+
+  /* ----------------------------------------------------------------- reminders */
+  const addReminder = useCallback(
+    async (payload) => {
+      const reminder = {
+        ...payload,
+        id: `rem-${Date.now()}`,
+        status: 'active',
+        createdBy: 'patient',
+        confirmedBy: null,
+      };
+      commit((current) => ({ ...current, reminders: [reminder, ...current.reminders] }));
+      toast.success(t('reminders.saved'));
+      return reminder;
+    },
+    [commit, toast, t]
+  );
+
+  const updateReminder = useCallback(
+    (id, changes) => {
+      commit((current) => ({
+        ...current,
+        reminders: current.reminders.map((item) => (item.id === id ? { ...item, ...changes } : item)),
+      }));
+      toast.success(t('common.saved'));
+    },
+    [commit, toast, t]
+  );
+
+  const removeReminder = useCallback(
+    (id) => {
+      commit((current) => ({
+        ...current,
+        reminders: current.reminders.filter((item) => item.id !== id),
+      }));
+      toast.success(t('reminders.removed'));
+    },
+    [commit, toast, t]
+  );
+
+  /* ------------------------------------------------------------- notifications */
+  const markNotificationRead = useCallback(
+    (id) => {
+      commit(
+        (current) => ({
+          ...current,
+          notifications: current.notifications.map((item) =>
+            item.id === id ? { ...item, read: true } : item
+          ),
+        }),
+        { mark: false }
+      );
+    },
+    [commit]
+  );
+
+  const markAllNotificationsRead = useCallback(() => {
+    commit(
+      (current) => ({
+        ...current,
+        notifications: current.notifications.map((item) => ({ ...item, read: true })),
+      }),
+      { mark: false }
+    );
+    toast.success(t('notifications.allRead'));
+  }, [commit, toast, t]);
+
+  /* -------------------------------------------------------------- check history */
+  const logAllergyCheck = useCallback(
+    ({ medicineId, medicineName, category, summary }) => {
+      commit(
+        (current) => ({
+          ...current,
+          allergyChecks: [
+            {
+              id: `ac-${Date.now()}`,
+              date: new Date().toISOString().slice(0, 10),
+              medicineId,
+              medicineName,
+              category,
+              summary,
+            },
+            ...current.allergyChecks,
+          ],
+        }),
+        { mark: false }
+      );
+    },
+    [commit]
+  );
+
+  const logInteractionCheck = useCallback(
+    ({ medicineNames, overall, findingCount, summary }) => {
+      commit(
+        (current) => ({
+          ...current,
+          interactionChecks: [
+            {
+              id: `ic-${Date.now()}`,
+              date: new Date().toISOString().slice(0, 10),
+              medicineNames,
+              overall,
+              findingCount,
+              summary,
+            },
+            ...current.interactionChecks,
+          ],
+        }),
+        { mark: false }
+      );
+    },
+    [commit]
+  );
+
+  const logDuplicationCheck = useCallback(
+    ({ first, second, category, shared }) => {
+      commit(
+        (current) => ({
+          ...current,
+          duplicationChecks: [
+            {
+              id: `dc-${Date.now()}`,
+              date: new Date().toISOString().slice(0, 10),
+              first,
+              second,
+              category,
+              shared,
+            },
+            ...current.duplicationChecks,
+          ],
+        }),
+        { mark: false }
+      );
+    },
+    [commit]
+  );
+
+  const addScreeningResult = useCallback(
+    (result) => {
+      const entry = {
+        id: `scr-${Date.now()}`,
+        date: new Date().toISOString().slice(0, 10),
+        symptoms: result.reportedSymptoms,
+        duration: result.duration,
+        severity: result.severity,
+        result: result.level,
+        areas: result.areas,
+        nextStep: result.nextStep,
+        professionalAssessmentAdvised: result.professionalAssessmentAdvised,
+      };
+      commit((current) => ({ ...current, screeningHistory: [entry, ...current.screeningHistory] }));
+      return entry;
+    },
+    [commit]
+  );
+
+  /* -------------------------------------------------------------------- reviews */
+  const requestReview = useCallback(
+    async (payload) => {
+      const created = await api.reviews.create(payload);
+      commit((current) => ({ ...current, reviews: [created, ...current.reviews] }));
+      toast.success(t('reviews.requestSent'));
+      return created;
+    },
+    [commit, toast, t]
+  );
+
+  /* ---------------------------------------------------------- profile & consent */
+  const updateProfile = useCallback(
+    async (patch) => {
+      await api.profile.update(patch);
+      commit((current) => ({ ...current, patient: { ...current.patient, ...patch } }));
+      toast.success(t('profile.savedProfile'));
+    },
+    [commit, toast, t]
+  );
+
+  const updatePreferences = useCallback(
+    (patch) => {
+      commit(
+        (current) => ({
+          ...current,
+          preferences: { ...current.preferences, ...patch },
+        }),
+        { mark: false }
+      );
+      toast.success(t('settings.saved'));
+      api.notifications.preferences(patch).catch(() => {});
+    },
+    [commit, toast, t]
+  );
+
+  const setConsent = useCallback(
+    async (id, status) => {
+      await api.profile.updateConsent(id, status);
+      commit(
+        (current) => ({
+          ...current,
+          consents: current.consents.map((item) =>
+            item.id === id
+              ? { ...item, status, updatedOn: new Date().toISOString().slice(0, 10) }
+              : item
+          ),
+        }),
+        { mark: false }
+      );
+      toast.success(t('common.saved'));
+    },
+    [commit, toast, t]
+  );
+
+  const requestDeletion = useCallback(async () => {
+    await api.profile.requestDeletion('Patient initiated request from settings');
+    toast.success(t('settings.deleteRequestSubmitted'));
+  }, [toast, t]);
+
+  /* ------------------------------------------------------------------ offline */
+  const saveOfflineRecord = useCallback(
+    (type, title, payload) => {
+      if (!user?.id) return null;
+      const list = saveDownload({
+        id: `off-${type}`,
+        userId: user.id,
+        type,
+        title,
+        savedAt: new Date().toISOString(),
+        payload,
+        sizeBytes: new Blob([JSON.stringify(payload)]).size,
+      });
+      setDownloads(list);
+      return list;
+    },
+    [user?.id]
+  );
+
+  const removeOfflineRecord = useCallback(
+    (type) => {
+      if (!user?.id) return;
+      setDownloads(removeDownload(user.id, type));
+    },
+    [user?.id]
+  );
+
+  const clearAllDownloads = useCallback(() => {
+    if (!user?.id) return;
+    setDownloads(clearDownloads(user.id));
+    toast.success(t('offline.cleared'));
+  }, [user?.id, toast, t]);
+
+  const syncNow = useCallback(async () => {
+    const result = await api.sync.sync();
+    setLastSync(result.syncedAt);
+    setPending(0);
+    if (user?.id) setSyncMeta(user.id, { lastSync: result.syncedAt, pending: 0 });
+    toast.success(t('offline.syncSuccess'));
+    return result;
+  }, [user?.id, toast, t]);
+
+  const value = useMemo(
+    () => ({
+      record,
+      loading,
+      error,
+      pending,
+      lastSync,
+      downloads,
+      unreadCount: record?.notifications?.filter((item) => !item.read).length || 0,
+      activeMedications: record?.medications?.filter((item) => item.active) || [],
+      openAlerts: record?.alerts?.filter((item) => !item.resolved) || [],
+      addAllergy,
+      updateAllergy,
+      removeAllergy,
+      addMedication,
+      removeMedication,
+      addReminder,
+      updateReminder,
+      removeReminder,
+      markNotificationRead,
+      markAllNotificationsRead,
+      logAllergyCheck,
+      logInteractionCheck,
+      logDuplicationCheck,
+      addScreeningResult,
+      requestReview,
+      updateProfile,
+      updatePreferences,
+      setConsent,
+      requestDeletion,
+      saveOfflineRecord,
+      removeOfflineRecord,
+      clearAllDownloads,
+      syncNow,
+    }),
+    [
+      record,
+      loading,
+      error,
+      pending,
+      lastSync,
+      downloads,
+      addAllergy,
+      updateAllergy,
+      removeAllergy,
+      addMedication,
+      removeMedication,
+      addReminder,
+      updateReminder,
+      removeReminder,
+      markNotificationRead,
+      markAllNotificationsRead,
+      logAllergyCheck,
+      logInteractionCheck,
+      logDuplicationCheck,
+      addScreeningResult,
+      requestReview,
+      updateProfile,
+      updatePreferences,
+      setConsent,
+      requestDeletion,
+      saveOfflineRecord,
+      removeOfflineRecord,
+      clearAllDownloads,
+      syncNow,
+    ]
+  );
+
+  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+}
+
+export function useData() {
+  const ctx = useContext(DataContext);
+  if (!ctx) throw new Error('useData must be used within DataProvider');
+  return ctx;
+}
