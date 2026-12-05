@@ -307,12 +307,11 @@ export default function ReportsPage() {
     setShareMessage('');
     try {
       const response = await reportsApi.share({
-        reportId: `report-${Date.now()}`,
+        reportId: report.reportId,
         professionalId: share.professionalId,
         consent: share.consent,
-        period: report?.period,
       });
-      setShareMessage(response.message);
+      setShareMessage(response.message || t('reports.shareSuccess'));
       setShareOpen(false);
       setShare({ professionalId: '', consent: false });
       toast.success(t('reports.shareSuccess'));

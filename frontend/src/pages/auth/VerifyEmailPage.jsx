@@ -13,7 +13,9 @@ export default function VerifyEmailPage() {
   const { toast } = useToast();
   const location = useLocation();
   const email = location.state?.email || user?.email || 'your email address';
-  const [status, setStatus] = useState(user?.emailVerified ? 'verified' : 'pending');
+  const [status, setStatus] = useState(
+    user?.emailVerified && user.email?.toLowerCase() === email.toLowerCase() ? 'verified' : 'pending'
+  );
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
   const [verificationToken, setVerificationToken] = useState(() => {

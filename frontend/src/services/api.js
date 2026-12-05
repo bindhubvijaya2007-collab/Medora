@@ -622,7 +622,12 @@ const withinRange = (date, from, to) => {
 
 export const reportsApi = {
   async generate({ record, from, to } = {}) {
-    if (!USE_MOCK) return request('/reports', { method: 'POST', body: { from, to } });
+    if (!USE_MOCK) {
+      return request('/reports', {
+        method: 'POST',
+        body: { from: from || null, to: to || null },
+      });
+    }
     await wait(640);
     const source = record || createPatientRecord();
     return {
@@ -670,11 +675,11 @@ export const reportsApi = {
     return response.blob();
   },
 
-  async share({ reportId, professionalId, consent, period }) {
+  async share({ reportId, professionalId, consent, note }) {
     if (!USE_MOCK) {
       return request(`/reports/${reportId}/share`, {
         method: 'POST',
-        body: { professionalId, consent, period },
+        body: { professionalId, consent, note },
       });
     }
     await wait(520);
@@ -857,6 +862,24 @@ export const syncApi = {
 
 /* --------------------------------------------------------------- notifications */
 export const notificationsApi = {
+  async list() {
+    if (!USE_MOCK) return request('/notifications');
+    await wait(220);
+    return createPatientRecord().notifications;
+  },
+
+  async markRead(id) {
+    if (!USE_MOCK) return request(`/notifications/${id}/read`, { method: 'POST' });
+    await wait(160);
+    return { id, read: true };
+  },
+
+  async markAllRead() {
+    if (!USE_MOCK) return request('/notifications/read-all', { method: 'POST' });
+    await wait(200);
+    return { updated: createPatientRecord().notifications.length };
+  },
+
   async preferences(payload) {
     if (!USE_MOCK) return request('/notifications/preferences', { method: 'PATCH', body: payload });
     await wait(280);

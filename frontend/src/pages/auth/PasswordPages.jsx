@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Mail } from 'lucide-react';
 import { useI18n } from '../../i18n/I18nProvider';
 import { Alert, Button, Field, Input, PasswordInput } from '../../components/ui';
-import { authApi } from '../../services/api';
+import { authApi, USE_MOCK } from '../../services/api';
 import { isEmail, passwordStrength } from '../../utils/validation';
 
 export function ForgotPasswordPage() {
@@ -11,6 +11,7 @@ export function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
+  const [resetToken, setResetToken] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (event) => {
@@ -20,7 +21,8 @@ export function ForgotPasswordPage() {
     setError('');
     setSubmitting(true);
     try {
-      await authApi.requestPasswordReset(email.trim());
+      const result = await authApi.requestPasswordReset(email.trim());
+      setResetToken(result?.resetToken || (USE_MOCK ? 'demo' : ''));
       setSent(true);
     } catch {
       setError(t('common.errorGeneric'));
@@ -47,15 +49,23 @@ export function ForgotPasswordPage() {
           <Alert tone="success" title={t('auth.verificationSent')}>
             {t('auth.resetSent')}
           </Alert>
-          <Link
-            to={`/reset-password?token=demo&email=${encodeURIComponent(email)}`}
-            className="block rounded-xl border border-dashed border-brand-300 bg-brand-50/40 p-4 text-sm text-brand-900 transition hover:bg-brand-50"
-          >
-            <span className="font-semibold">{t('auth.resetPassword')}</span>
-            <span className="mt-1 block text-xs text-brand-800/80">
-              Demo only: open the reset screen without a real email.
-            </span>
-          </Link>
+          {resetToken ? (
+            <Link
+              to={`/reset-password?token=${encodeURIComponent(resetToken)}&email=${encodeURIComponent(email)}`}
+              className="block rounded-xl border border-dashed border-brand-300 bg-brand-50/40 p-4 text-sm text-brand-900 transition hover:bg-brand-50"
+            >
+              <span className="font-semibold">{t('auth.resetPassword')}</span>
+              <span className="mt-1 block text-xs text-brand-800/80">
+                {USE_MOCK
+                  ? 'Demo only: open the reset screen without a real email.'
+                  : 'Development mode: open the reset screen using the generated single-use token.'}
+              </span>
+            </Link>
+          ) : (
+            <Alert tone="info">
+              Email delivery is simulated and no development reset token was returned. Configure SMTP delivery before relying on this flow.
+            </Alert>
+          )}
           <Button variant="secondary" fullWidth onClick={() => setSent(false)}>
             {t('auth.sendResetLink')}
           </Button>

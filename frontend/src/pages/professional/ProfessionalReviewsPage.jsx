@@ -102,7 +102,9 @@ export default function ProfessionalReviewsPage() {
         id: active.id,
         decision,
         notes,
-        evidenceReviewed: evidenceReviewed ? active.source || t('reviews.sourceEvidence') : '',
+        evidenceReviewed: evidenceReviewed
+          ? [active.source || t('reviews.sourceEvidence')]
+          : [],
       });
       setQueue((current) =>
         current.map((review) =>

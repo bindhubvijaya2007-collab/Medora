@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import api from '../services/api';
+import api, { USE_MOCK } from '../services/api';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import { useI18n } from '../i18n/I18nProvider';
@@ -107,13 +107,19 @@ export function DataProvider({ children }) {
     setDownloads(listDownloads(user.id));
 
     const loader =
-      user.id === 'user-ananya' ? api.records.getMine() : Promise.resolve(blankRecord(user));
+      USE_MOCK && user.id !== 'user-ananya'
+        ? Promise.resolve(blankRecord(user))
+        : api.records.getMine();
 
     loader
       .then((remote) => {
         if (!active) return;
         const merged = cached
-          ? { ...remote, ...cached, patient: { ...remote.patient, ...cached.patient } }
+          ? {
+              ...cached,
+              ...remote,
+              patient: { ...cached.patient, ...remote.patient },
+            }
           : remote;
         setRecord(merged);
         cacheRecord(user.id, merged);
@@ -270,7 +276,13 @@ export function DataProvider({ children }) {
 
   /* ------------------------------------------------------------- notifications */
   const markNotificationRead = useCallback(
-    (id) => {
+    async (id) => {
+      try {
+        await api.notifications.markRead(id);
+      } catch {
+        toast.error(t('common.errorGeneric'));
+        return;
+      }
       commit(
         (current) => ({
           ...current,
@@ -281,10 +293,16 @@ export function DataProvider({ children }) {
         { mark: false }
       );
     },
-    [commit]
+    [commit, toast, t]
   );
 
-  const markAllNotificationsRead = useCallback(() => {
+  const markAllNotificationsRead = useCallback(async () => {
+    try {
+      await api.notifications.markAllRead();
+    } catch {
+      toast.error(t('common.errorGeneric'));
+      return;
+    }
     commit(
       (current) => ({
         ...current,

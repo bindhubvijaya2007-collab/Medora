@@ -19,7 +19,7 @@ from app.core.i18n import localize
 from app.core.ids import date_only, iso, new_id, today, utcnow
 from app.database.repository import Repository
 from app.schemas.clinical import AllergyCreate, AllergyUpdate, MedicationCreate, ReminderCreate
-from app.schemas.profile import ConsentUpdate, DeletionRequest, ProfileUpdate
+from app.schemas.profile import ConsentUpdate, DeletionRequest, PreferencesUpdate, ProfileUpdate
 from app.services import (
     audit_service,
     notification_service,
@@ -86,6 +86,51 @@ def export_record(
 
 
 # ------------------------------------------------------------------- records
+# -------------------------------------------------------------- notifications
+@router.get("/notifications", summary="List in-app notifications")
+def list_notifications(user: dict = Depends(current_user), repo: Repository = Depends(get_db)) -> list[dict]:
+    return notification_service.list_for_user(repo, user)
+
+
+@router.post("/notifications/read-all", summary="Mark all notifications as read")
+def mark_all_notifications_read(
+    auth: AuthContext = Depends(require_auth),
+    repo: Repository = Depends(get_db),
+) -> dict:
+    return notification_service.mark_all_read(repo, auth.user)
+
+
+@router.post("/notifications/{notification_id}/read", summary="Mark a notification as read")
+def mark_notification_read(
+    notification_id: str,
+    auth: AuthContext = Depends(require_auth),
+    repo: Repository = Depends(get_db),
+) -> dict:
+    return notification_service.mark_read(repo, auth.user, notification_id)
+
+
+@router.get("/notifications/preferences", summary="Get notification preferences")
+def get_notification_preferences(
+    user: dict = Depends(current_user), repo: Repository = Depends(get_db)
+) -> dict:
+    return notification_service.get_preferences(repo, user)
+
+
+@router.patch("/notifications/preferences", summary="Update notification preferences")
+def update_notification_preferences(
+    payload: PreferencesUpdate,
+    request: Request,
+    auth: AuthContext = Depends(require_auth),
+    repo: Repository = Depends(get_db),
+) -> dict:
+    return notification_service.update_preferences(
+        repo,
+        auth.user,
+        payload.model_dump(by_alias=True, exclude_unset=True),
+        context=client_context(request),
+    )
+
+
 @router.get("/records/me", summary="Get the signed-in patient's full record")
 def my_record(
     auth: AuthContext = Depends(require_auth),
