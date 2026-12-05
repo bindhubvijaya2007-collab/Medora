@@ -8,14 +8,17 @@ import {
   cacheRecord,
   clearDownloads,
   clearPendingChanges,
+  getDemoSeedVersion,
   getSyncMeta,
   listDownloads,
   loadCachedRecord,
   loadPendingChanges,
   removeDownload,
   saveDownload,
+  setDemoSeedVersion,
   setSyncMeta,
 } from '../services/storage';
+import { DEMO_SEED_VERSION } from '../services/mockData';
 
 const DataContext = createContext(null);
 
@@ -30,6 +33,35 @@ const preservePendingReminders = (remote, cached, hasPendingChanges) => {
   );
   if (localOnly.length === 0) return remote;
   return { ...remote, reminders: [...localOnly, ...(remote.reminders || [])] };
+};
+
+// Collections the patient can add to in demo mode. A newer demo seed replaces
+// the seeded entries; entries the seed does not contain are carried across so
+// nothing the patient entered is lost.
+const DEMO_MERGE_COLLECTIONS = [
+  'allergies',
+  'medications',
+  'reminders',
+  'allergyChecks',
+  'interactionChecks',
+  'duplicationChecks',
+  'reviews',
+  'screeningHistory',
+];
+
+const mergeDemoRecord = (seed, cached) => {
+  if (!cached) return seed;
+  const next = { ...seed };
+  // Profile details and notification preferences belong to the patient.
+  next.patient = { ...seed.patient, ...cached.patient };
+  next.preferences = { ...seed.preferences, ...cached.preferences };
+  DEMO_MERGE_COLLECTIONS.forEach((key) => {
+    const seedItems = seed[key] || [];
+    const seedIds = new Set(seedItems.map((item) => item?.id).filter(Boolean));
+    const entered = (cached[key] || []).filter((item) => item?.id && !seedIds.has(item.id));
+    next[key] = [...entered, ...seedItems];
+  });
+  return next;
 };
 
 // Map locally changed record collections to the sync contract. A single
@@ -180,10 +212,13 @@ export function DataProvider({ children }) {
     setDownloads(listDownloads(user.id));
 
     // In demo mode there is no server holding the patient's own edits, so the
-    // locally cached record is the record. Regenerating the seed on every load
-    // dropped allergies and other entries the patient had just added.
+    // locally cached record is the record. A newer demo seed replaces the
+    // seeded entries once, keeping what the patient entered, so seed fixes
+    // still reach a browser that already holds a record.
+    const seedIsStale =
+      USE_MOCK && Boolean(cached) && getDemoSeedVersion(user.id) !== DEMO_SEED_VERSION;
     const loader =
-      USE_MOCK && cached
+      USE_MOCK && cached && !seedIsStale
         ? Promise.resolve(cached)
         : USE_MOCK && user.id !== 'user-ananya'
           ? Promise.resolve(blankRecord(user))
@@ -194,12 +229,14 @@ export function DataProvider({ children }) {
         if (!active) return;
         // In API mode the server record is authoritative. Only pending
         // local-only reminders that the server has never seen are carried
-        // across this load.
-        const nextRecord = preservePendingReminders(
-          remote,
-          cached,
-          (meta.pending || 0) > 0
-        );
+        // across this load. In demo mode a stale seed is merged into the
+        // cached record instead.
+        const nextRecord = USE_MOCK
+          ? seedIsStale
+            ? mergeDemoRecord(remote, cached)
+            : remote
+          : preservePendingReminders(remote, cached, (meta.pending || 0) > 0);
+        if (USE_MOCK) setDemoSeedVersion(user.id, DEMO_SEED_VERSION);
         setRecord(nextRecord);
         cacheRecord(user.id, nextRecord);
         setLoading(false);

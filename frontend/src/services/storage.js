@@ -74,6 +74,9 @@ export function clearSession() {
 export const cacheRecord = (userId, record) => writeJson(`${RECORD_PREFIX}${userId}`, record);
 export const loadCachedRecord = (userId) => readJson(`${RECORD_PREFIX}${userId}`, null);
 
+export const getDemoSeedVersion = (userId) => readJson(`medora.seed.${userId}`, null);
+export const setDemoSeedVersion = (userId, version) => writeJson(`medora.seed.${userId}`, version);
+
 export const cachePendingChanges = (userId, changes) => writeJson(`${PENDING_PREFIX}${userId}`, changes);
 export const loadPendingChanges = (userId) => readJson(`${PENDING_PREFIX}${userId}`, []);
 

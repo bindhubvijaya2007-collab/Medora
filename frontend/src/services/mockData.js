@@ -9,6 +9,10 @@
 
 export const DEMO_PASSWORD = 'Medora@123';
 
+// Bump when the seeded demo record changes. Demo browsers keep the patient's
+// own entries, so the seed is only re-applied when this number increases.
+export const DEMO_SEED_VERSION = 1;
+
 export const demoAccounts = [
   {
     id: 'user-ananya',
