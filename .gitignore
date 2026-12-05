@@ -16,8 +16,17 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Python (reserved for backend phase)
+# Python
 __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Backend runtime data (private uploads, local SQLite, exported reports)
+backend/var/
+backend/.env
+*.pem
+*.key

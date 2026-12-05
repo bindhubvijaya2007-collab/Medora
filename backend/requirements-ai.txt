@@ -1,0 +1,13 @@
+# Optional AI/ML tooling.
+#
+# MEDORA Phase 2 deliberately ships NO trained machine-learning model: no
+# approved, licensed dataset with a defined clinical target is available, and
+# the specification forbids inventing performance figures or training on
+# unapproved data. Rule-based engines provide every clinical result.
+#
+# Install this file only when an approved dataset exists and the training
+# checklist in backend/ai/README.md has been signed off.
+scikit-learn==1.8.0
+numpy==2.4.4
+pandas==3.0.0
+joblib==1.6.0
