@@ -1,0 +1,23 @@
+node_modules/
+dist/
+build/
+.vite/
+.env
+.env.local
+.env.*.local
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Python (reserved for backend phase)
+__pycache__/
+*.pyc
+.venv/
+venv/
