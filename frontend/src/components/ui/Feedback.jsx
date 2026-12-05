@@ -183,21 +183,30 @@ export function ProgressBar({ value = 0, tone = 'brand', label, className = '' }
 
 export function Modal({ open, onClose, title, description, children, footer, size = 'md' }) {
   const closeRef = useRef(null);
+  // Callers pass a new onClose function on every render; keep the listener
+  // wired to the latest one without re-running the focus effect below.
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return undefined;
     const handleKey = (event) => {
-      if (event.key === 'Escape') onClose?.();
+      if (event.key === 'Escape') onCloseRef.current?.();
     };
     document.addEventListener('keydown', handleKey);
     const original = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    // Focus the close button once, when the dialog opens. Doing this on every
+    // render stole focus from form fields after a single keystroke.
     closeRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', handleKey);
       document.body.style.overflow = original;
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

@@ -34,7 +34,7 @@ from app.services.clinical_common import (
 )
 
 ENGINE_NAME = "medora-allergy-engine"
-ENGINE_VERSION = "1.1.0"
+ENGINE_VERSION = "1.2.0"
 
 #: Class-level cross-reactivity rules. These are transparent, inspectable rules
 #: and are explicitly marked as pending clinical review. They are not a
@@ -115,6 +115,53 @@ def cross_reactivity_rules_for(ingredient: str) -> list[dict[str, Any]]:
     return [rule for rule in CROSS_REACTIVITY_RULES if target in {normalise(m) for m in rule["members"]}]
 
 
+def recorded_terms(allergy: dict[str, Any]) -> list[tuple[str, str]]:
+    """Every term the patient recorded for an allergy, with the field it came from.
+
+    The allergy form records an allergen and, optionally, the medicine or
+    substance involved. Patients often put the brand in one field and the active
+    ingredient in the other, so both are compared with the product ingredients.
+    """
+    terms: list[tuple[str, str]] = []
+    for field, key in (("allergen", "allergen"), ("medicineOrSubstance", "medicineOrSubstance")):
+        value = (allergy.get(key) or "").strip()
+        if value and all(normalise(value) != normalise(term) for term, _ in terms):
+            terms.append((value, field))
+    return terms
+
+
+def term_matches_ingredient(term: str, ingredient: str) -> bool:
+    """Compare one recorded term with one ingredient name.
+
+    Tolerates strengths, brand or pack wording and parenthetical notes
+    ("Paracetamol 650 mg", "Dolo 650 (paracetamol)") and common salt forms via
+    :func:`base_ingredient`. Matching is deliberately forgiving in the warning
+    direction: a false match asks for professional review, while a missed match
+    would hide a recorded allergy.
+    """
+    recorded = normalise(term)
+    candidate = normalise(ingredient)
+    if not recorded or not candidate:
+        return False
+    if recorded == candidate or base_ingredient(recorded) == base_ingredient(candidate):
+        return True
+    recorded_words = set(base_ingredient(recorded).replace("/", " ").replace("-", " ").split())
+    candidate_words = set(base_ingredient(candidate).replace("/", " ").replace("-", " ").split())
+    if candidate_words and candidate_words <= recorded_words:
+        return True
+    return len(candidate_words) == 1 and len(candidate) >= 4 and candidate in recorded
+
+
+def _first_match(
+    terms: list[tuple[str, str]], ingredients: list[str]
+) -> tuple[str | None, str | None, str | None]:
+    for term, field in terms:
+        for ingredient in ingredients:
+            if term_matches_ingredient(term, ingredient):
+                return ingredient, term, field
+    return None, None, None
+
+
 def _allergy_out(allergy: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": allergy.get("id"),
@@ -125,6 +172,7 @@ def _allergy_out(allergy: dict[str, Any]) -> dict[str, Any]:
         "professionalConfirmed": bool(
             allergy.get("professionalConfirmed", allergy.get("professional_confirmed", False))
         ),
+        "medicineOrSubstance": allergy.get("medicineOrSubstance") or allergy.get("medicine_or_substance"),
         "snomedCode": allergy.get("snomedCode") or allergy.get("snomed_code"),
         "umlsCui": allergy.get("umlsCui") or allergy.get("umls_cui"),
     }
@@ -158,28 +206,19 @@ def check_allergy(
         missing = []
         for allergy in recorded:
             allergen = allergy["allergen"]
-            allergen_key = normalise(allergen)
-            allergen_base = base_ingredient(allergen)
-            direct: str | None = None
-
-            for ingredient in active:
-                candidate = normalise(ingredient)
-                if candidate == allergen_key or base_ingredient(candidate) == allergen_base:
-                    direct = ingredient
-                    break
-
+            terms = recorded_terms(allergy)
+            direct, matched_term, matched_field = _first_match(terms, active)
             if direct is None:
-                for ingredient in inactive:
-                    candidate = normalise(ingredient)
-                    if candidate == allergen_key or base_ingredient(candidate) == allergen_base:
-                        direct = ingredient
-                        break
+                direct, matched_term, matched_field = _first_match(terms, inactive)
 
             if direct is not None:
+                subject = "recorded allergy" if matched_field == "allergen" else "recorded substance"
                 matches.append(
                     {
                         "allergy": allergy,
                         "ingredient": direct,
+                        "matchedTerm": matched_term,
+                        "matchedField": matched_field,
                         "confirmed": allergy["professionalConfirmed"],
                         "matchType": "exact_ingredient",
                         "evidence": evidence_block(
@@ -190,7 +229,7 @@ def check_allergy(
                             is_demo=medicine.get("source") == "demo_catalogue",
                         ),
                         "explanation": (
-                            f"The recorded allergy '{allergen}' matches the ingredient "
+                            f"The {subject} '{matched_term}' matches the ingredient "
                             f"'{direct}' listed for this product."
                         ),
                     }
@@ -226,8 +265,12 @@ def check_allergy(
                 )
                 continue
 
-            # Class-level cross reactivity.
-            for rule in cross_reactivity_rules_for(allergen):
+            # Class-level cross reactivity, for any term the patient recorded.
+            rules: dict[str, dict[str, Any]] = {}
+            for term, _field in terms:
+                for rule in cross_reactivity_rules_for(term):
+                    rules.setdefault(rule["id"], rule)
+            for rule in rules.values():
                 related = next(
                     (
                         ingredient

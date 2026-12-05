@@ -139,14 +139,14 @@ def list_catalogue(
 def get(repo: Repository, medicine_id: str) -> dict[str, Any]:
     row = repo.get("medicines", medicine_id)
     if not row or row.get("is_active") is False:
-        raise NotFound(details={"medicineId": medicine_id})
+        raise NotFound(detail="The requested medicine is not in the catalogue.")
     return serialize_medicine(repo, row, include_provenance=True)
 
 
 def get_row(repo: Repository, medicine_id: str) -> dict[str, Any]:
     row = repo.get("medicines", medicine_id)
     if not row or row.get("is_active") is False:
-        raise NotFound(details={"medicineId": medicine_id})
+        raise NotFound(detail="The requested medicine is not in the catalogue.")
     return row
 
 

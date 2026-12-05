@@ -35,6 +35,47 @@ const classesForIngredient = (ingredient) =>
     .filter(([, group]) => group.ingredients.some((member) => normalize(member) === normalize(ingredient)))
     .map(([key]) => key);
 
+/** Every term recorded for an allergy, with the field it came from. */
+const recordedTerms = (allergy = {}) => {
+  const seen = new Set();
+  return [
+    { field: 'allergen', value: (allergy.allergen || '').trim() },
+    { field: 'medicineOrSubstance', value: (allergy.medicineOrSubstance || '').trim() },
+  ].filter(({ value }) => {
+    const key = normalize(value);
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+/**
+ * Compare a recorded term with one ingredient name. Strengths and extra
+ * wording are tolerated ("Paracetamol 650 mg", "Dolo 650 (paracetamol)"), so a
+ * recorded allergy is not hidden by the way the name was typed.
+ */
+const termMatchesIngredient = (term, ingredient) => {
+  const recorded = normalize(term);
+  const candidate = normalize(ingredient);
+  if (!recorded || !candidate) return false;
+  if (recorded === candidate) return true;
+  const words = (value) => new Set(value.replace(/[/-]/g, ' ').split(/\s+/).filter(Boolean));
+  const recordedWords = words(recorded);
+  const candidateWords = words(candidate);
+  if (candidateWords.size > 0 && [...candidateWords].every((word) => recordedWords.has(word))) {
+    return true;
+  }
+  return candidateWords.size === 1 && candidate.length >= 4 && recorded.includes(candidate);
+};
+
+const findIngredientMatch = (terms, ingredients) => {
+  for (const { field, value } of terms) {
+    const ingredient = ingredients.find((candidate) => termMatchesIngredient(value, candidate));
+    if (ingredient) return { ingredient, term: value, field };
+  }
+  return null;
+};
+
 /**
  * Compare a medicine against the patient's recorded allergies.
  * Categories: known_conflict | potential_review | no_match | insufficient
@@ -58,27 +99,35 @@ export function checkAllergyAgainstMedicine(medicine, allergies = [], t) {
   const crossReactivity = [];
 
   allergies.forEach((allergy) => {
-    const allergen = normalize(allergy.allergen);
-    const direct = active.find((ingredient) => {
-      const target = normalize(ingredient);
-      return target === allergen || allergen.includes(target) || target.includes(allergen);
-    });
+    const terms = recordedTerms(allergy);
+    const direct = findIngredientMatch(terms, active);
     if (direct) {
-      matches.push({ allergy, ingredient: direct, confirmed: allergy.professionalConfirmed });
+      matches.push({
+        allergy,
+        ingredient: direct.ingredient,
+        matchedTerm: direct.term,
+        matchedField: direct.field,
+        confirmed: allergy.professionalConfirmed,
+      });
       return;
     }
 
-    const inactiveMatch = inactive.find((item) => {
-      const target = normalize(item);
-      return target === allergen || allergen.includes(target);
-    });
+    const inactiveMatch = findIngredientMatch(terms, inactive);
     if (inactiveMatch) {
-      matches.push({ allergy, ingredient: inactiveMatch, confirmed: allergy.professionalConfirmed, inactive: true });
+      matches.push({
+        allergy,
+        ingredient: inactiveMatch.ingredient,
+        matchedTerm: inactiveMatch.term,
+        matchedField: inactiveMatch.field,
+        confirmed: allergy.professionalConfirmed,
+        inactive: true,
+      });
       return;
     }
 
     // Class-level cross reactivity, for both known and suspected allergies.
-    const allergenClasses = classesForIngredient(allergen);
+    const allergenClasses = new Set();
+    terms.forEach(({ value }) => classesForIngredient(value).forEach((key) => allergenClasses.add(key)));
     allergenClasses.forEach((classKey) => {
       const group = INGREDIENT_CLASSES[classKey];
       const related = active.find((ingredient) =>

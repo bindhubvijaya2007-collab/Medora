@@ -116,7 +116,7 @@ export default function MedicineCheckerPage() {
         category: response.result.category,
         summary:
           response.result.matches.length > 0
-            ? `${response.result.matches.map((match) => match.allergy.allergen).join(', ')} → ${response.result.matches
+            ? `${response.result.matches.map((match) => match.matchedTerm || match.allergy.allergen).join(', ')} → ${response.result.matches
                 .map((match) => match.ingredient)
                 .join(', ')}`
             : response.result.crossReactivity.length > 0
@@ -353,7 +353,7 @@ export default function MedicineCheckerPage() {
                           <li key={`${match.allergy.id}-${index}`} className="rounded-xl border border-rose-200 bg-rose-50/60 p-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <p className="clinical-term text-[13px] font-semibold text-ink">
-                                {match.allergy.allergen} → {match.ingredient}
+                                {match.matchedTerm || match.allergy.allergen} → {match.ingredient}
                               </p>
                               <Badge tone={match.confirmed ? 'success' : 'warning'}>
                                 {match.confirmed ? t('allergy.professionallyConfirmed') : t('allergy.selfReported')}
