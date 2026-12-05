@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "approved": false,
+  "note": "No dataset is approved for ML training in this phase. Do not add licensed or patient data here. The application refuses to train while approved is false.",
+  "datasets": [
+    {
+      "id": "ds-screening-training",
+      "name": "Screening ML training dataset",
+      "status": "not_approved",
+      "path": null,
+      "target": null,
+      "licence": null,
+      "permitted_use": null,
+      "reason": "No suitable, permitted dataset with a clinically defined target exists."
+    }
+  ]
+}

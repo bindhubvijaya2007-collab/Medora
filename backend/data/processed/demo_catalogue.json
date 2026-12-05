@@ -1,0 +1,1630 @@
+{
+  "dataset": "Phase 1 illustrative demo dataset",
+  "licence": "Illustrative demo data — not for clinical use",
+  "exportedAt": "2026-12-05T14:59:38.302Z",
+  "demoPassword": "Medora@123",
+  "accounts": [
+    {
+      "id": "user-ananya",
+      "name": "Ananya Rao",
+      "email": "patient@medora.demo",
+      "username": "ananya",
+      "role": "patient",
+      "verified": true,
+      "emailVerified": true,
+      "language": "en",
+      "subtitle": "Patient · Bengaluru"
+    },
+    {
+      "id": "user-meera",
+      "name": "Dr. Meera Nair",
+      "email": "doctor@medora.demo",
+      "username": "drmeera",
+      "role": "doctor",
+      "verified": true,
+      "emailVerified": true,
+      "language": "en",
+      "subtitle": "Internal medicine · Verified"
+    },
+    {
+      "id": "user-rahul",
+      "name": "Rahul Shetty",
+      "email": "pharmacist@medora.demo",
+      "username": "rahul",
+      "role": "pharmacist",
+      "verified": true,
+      "emailVerified": true,
+      "language": "en",
+      "subtitle": "Clinical pharmacist · Verified"
+    },
+    {
+      "id": "user-admin",
+      "name": "Priya Deshpande",
+      "email": "admin@medora.demo",
+      "username": "admin",
+      "role": "admin",
+      "verified": true,
+      "emailVerified": true,
+      "language": "en",
+      "subtitle": "Platform administrator"
+    },
+    {
+      "id": "user-kavya",
+      "name": "Dr. Kavya Rao",
+      "email": "pending.doctor@medora.demo",
+      "username": "drkavya",
+      "role": "doctor",
+      "verified": false,
+      "emailVerified": true,
+      "language": "en",
+      "subtitle": "Dermatology · Verification pending"
+    }
+  ],
+  "medicines": [
+    {
+      "id": "med-dolo-650",
+      "name": "Paracetamol",
+      "brand": "Dolo 650",
+      "strength": "650 mg",
+      "form": "Tablet",
+      "manufacturer": "Micro Labs",
+      "activeIngredients": [
+        "Paracetamol"
+      ],
+      "inactiveIngredients": [
+        "Starch",
+        "Magnesium stearate",
+        "Hypromellose"
+      ],
+      "localNames": {
+        "kn": "ಪ್ಯಾರಸಿಟಮಾಲ್",
+        "hi": "पैरासिटामोल",
+        "te": "పారాసిటమాల్",
+        "ta": "பாரசிட்டமால்"
+      },
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-11-18",
+      "prescriptionOnly": false
+    },
+    {
+      "id": "med-calpol-500",
+      "name": "Paracetamol",
+      "brand": "Calpol 500",
+      "strength": "500 mg",
+      "form": "Tablet",
+      "manufacturer": "GlaxoSmithKline",
+      "activeIngredients": [
+        "Paracetamol"
+      ],
+      "inactiveIngredients": [
+        "Starch",
+        "Purified talc"
+      ],
+      "localNames": {
+        "kn": "ಪ್ಯಾರಸಿಟಮಾಲ್",
+        "hi": "पैरासिटामोल",
+        "te": "పారాసిటమాల్",
+        "ta": "பாரசிட்டமால்"
+      },
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-10-30",
+      "prescriptionOnly": false
+    },
+    {
+      "id": "med-brufen-400",
+      "name": "Ibuprofen",
+      "brand": "Brufen 400",
+      "strength": "400 mg",
+      "form": "Tablet",
+      "manufacturer": "Abbott",
+      "activeIngredients": [
+        "Ibuprofen"
+      ],
+      "inactiveIngredients": [
+        "Lactose monohydrate",
+        "Croscarmellose sodium"
+      ],
+      "localNames": {
+        "kn": "ಐಬುಪ್ರೊಫೆನ್",
+        "hi": "इबुप्रोफेन",
+        "te": "ఐబుప్రొఫెన్",
+        "ta": "ஐபுபுரோஃபென்"
+      },
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-11-02",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-combiflam",
+      "name": "Ibuprofen + Paracetamol",
+      "brand": "Combiflam",
+      "strength": "400 mg / 325 mg",
+      "form": "Tablet",
+      "manufacturer": "Sanofi",
+      "activeIngredients": [
+        "Ibuprofen",
+        "Paracetamol"
+      ],
+      "inactiveIngredients": [
+        "Starch",
+        "Talc"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-09-21",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-augmentin-625",
+      "name": "Amoxicillin + Clavulanic acid",
+      "brand": "Augmentin 625",
+      "strength": "500 mg / 125 mg",
+      "form": "Tablet",
+      "manufacturer": "GlaxoSmithKline",
+      "activeIngredients": [
+        "Amoxicillin",
+        "Clavulanate"
+      ],
+      "inactiveIngredients": [
+        "Colloidal silicon dioxide",
+        "Magnesium stearate"
+      ],
+      "localNames": {
+        "kn": "ಅಮೋಕ್ಸಿಸಿಲಿನ್",
+        "hi": "एमोक्सिसिलिन",
+        "te": "అమోక్సిసిలిన్",
+        "ta": "அமோக்சிசிலின்"
+      },
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-10-11",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-mox-500",
+      "name": "Amoxicillin",
+      "brand": "Mox 500",
+      "strength": "500 mg",
+      "form": "Capsule",
+      "manufacturer": "Cipla",
+      "activeIngredients": [
+        "Amoxicillin"
+      ],
+      "inactiveIngredients": [
+        "Magnesium stearate"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-08-19",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-cetzine-10",
+      "name": "Cetirizine",
+      "brand": "Cetzine 10",
+      "strength": "10 mg",
+      "form": "Tablet",
+      "manufacturer": "Dr. Reddy's Laboratories",
+      "activeIngredients": [
+        "Cetirizine"
+      ],
+      "inactiveIngredients": [
+        "Lactose",
+        "Microcrystalline cellulose"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-11-09",
+      "prescriptionOnly": false
+    },
+    {
+      "id": "med-sinarest",
+      "name": "Chlorpheniramine + Paracetamol + Phenylephrine",
+      "brand": "Sinarest",
+      "strength": "2 mg / 325 mg / 5 mg",
+      "form": "Tablet",
+      "manufacturer": "Centaur Pharmaceuticals",
+      "activeIngredients": [
+        "Chlorpheniramine",
+        "Paracetamol",
+        "Phenylephrine"
+      ],
+      "inactiveIngredients": [
+        "Starch",
+        "Talc"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-10-25",
+      "prescriptionOnly": false
+    },
+    {
+      "id": "med-glycomet-500",
+      "name": "Metformin",
+      "brand": "Glycomet 500",
+      "strength": "500 mg",
+      "form": "Tablet",
+      "manufacturer": "USV",
+      "activeIngredients": [
+        "Metformin"
+      ],
+      "inactiveIngredients": [
+        "Povidone",
+        "Magnesium stearate"
+      ],
+      "localNames": {
+        "kn": "ಮೆಟ್ಫಾರ್ಮಿನ್",
+        "hi": "मेटफॉर्मिन",
+        "te": "మెట్ఫార్మిన్",
+        "ta": "மெட்ஃபார்மின்"
+      },
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-09-30",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-amlopres-5",
+      "name": "Amlodipine",
+      "brand": "Amlopres 5",
+      "strength": "5 mg",
+      "form": "Tablet",
+      "manufacturer": "Cipla",
+      "activeIngredients": [
+        "Amlodipine"
+      ],
+      "inactiveIngredients": [
+        "Dibasic calcium phosphate",
+        "Magnesium stearate"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-07-14",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-atorva-10",
+      "name": "Atorvastatin",
+      "brand": "Atorva 10",
+      "strength": "10 mg",
+      "form": "Tablet",
+      "manufacturer": "Zydus",
+      "activeIngredients": [
+        "Atorvastatin"
+      ],
+      "inactiveIngredients": [
+        "Calcium carbonate",
+        "Lactose"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-06-08",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-omez-20",
+      "name": "Omeprazole",
+      "brand": "Omez 20",
+      "strength": "20 mg",
+      "form": "Capsule",
+      "manufacturer": "Dr. Reddy's Laboratories",
+      "activeIngredients": [
+        "Omeprazole"
+      ],
+      "inactiveIngredients": [
+        "Sucrose",
+        "Hydroxypropyl cellulose"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-11-21",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-warf-5",
+      "name": "Warfarin",
+      "brand": "Warf 5",
+      "strength": "5 mg",
+      "form": "Tablet",
+      "manufacturer": "Cipla",
+      "activeIngredients": [
+        "Warfarin"
+      ],
+      "inactiveIngredients": [
+        "Lactose",
+        "Starch"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-05-17",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-ecosprin-75",
+      "name": "Aspirin",
+      "brand": "Ecosprin 75",
+      "strength": "75 mg",
+      "form": "Tablet",
+      "manufacturer": "USV",
+      "activeIngredients": [
+        "Aspirin"
+      ],
+      "inactiveIngredients": [
+        "Starch",
+        "Cellulose"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-04-12",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-ciprolet-500",
+      "name": "Ciprofloxacin",
+      "brand": "Ciprolet 500",
+      "strength": "500 mg",
+      "form": "Tablet",
+      "manufacturer": "Dr. Reddy's Laboratories",
+      "activeIngredients": [
+        "Ciprofloxacin"
+      ],
+      "inactiveIngredients": [
+        "Starch",
+        "Magnesium stearate"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-03-27",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-voveran-50",
+      "name": "Diclofenac",
+      "brand": "Voveran 50",
+      "strength": "50 mg",
+      "form": "Tablet",
+      "manufacturer": "Novartis",
+      "activeIngredients": [
+        "Diclofenac"
+      ],
+      "inactiveIngredients": [
+        "Lactose",
+        "Starch"
+      ],
+      "source": "Demo medicine catalogue",
+      "updatedAt": "2026-02-19",
+      "prescriptionOnly": true
+    },
+    {
+      "id": "med-cetzine-cold",
+      "name": "Phenylephrine + Chlorpheniramine",
+      "brand": "Cold Relief Plus",
+      "strength": "5 mg / 2 mg",
+      "form": "Tablet",
+      "manufacturer": "Demo Pharma",
+      "activeIngredients": [
+        "Phenylephrine",
+        "Chlorpheniramine"
+      ],
+      "inactiveIngredients": [],
+      "source": "Demo medicine catalogue (incomplete ingredient data)",
+      "updatedAt": "2026-01-05",
+      "prescriptionOnly": false,
+      "incompleteData": true
+    }
+  ],
+  "interactions": [
+    {
+      "id": "int-warfarin-aspirin",
+      "ingredients": [
+        "Warfarin",
+        "Aspirin"
+      ],
+      "severity": "major",
+      "explanation": "Both medicines affect clotting. Warfarin reduces clotting factor synthesis while aspirin inhibits platelets, which can substantially increase bleeding risk.",
+      "effects": "Unusual bruising, prolonged bleeding from cuts, blood in urine or stools, nosebleeds, severe headache.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Established interaction",
+      "lastReviewed": "2026-10-12"
+    },
+    {
+      "id": "int-warfarin-ibuprofen",
+      "ingredients": [
+        "Warfarin",
+        "Ibuprofen"
+      ],
+      "severity": "major",
+      "explanation": "NSAIDs such as ibuprofen can irritate the stomach lining and affect platelet function, increasing the risk of gastrointestinal bleeding when taken with warfarin.",
+      "effects": "Black or tarry stools, vomiting blood, severe abdominal pain, dizziness, unusual weakness.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Established interaction",
+      "lastReviewed": "2026-10-12"
+    },
+    {
+      "id": "int-warfarin-ciprofloxacin",
+      "ingredients": [
+        "Warfarin",
+        "Ciprofloxacin"
+      ],
+      "severity": "major",
+      "explanation": "Ciprofloxacin may increase the anticoagulant effect of warfarin, which can raise the risk of bleeding. Monitoring requirements are decided by the prescriber.",
+      "effects": "Bruising, bleeding gums, blood in urine, prolonged bleeding.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Established interaction",
+      "lastReviewed": "2026-09-04"
+    },
+    {
+      "id": "int-warfarin-paracetamol",
+      "ingredients": [
+        "Warfarin",
+        "Paracetamol"
+      ],
+      "severity": "moderate",
+      "explanation": "Regular use of paracetamol at higher doses for several days may increase the anticoagulant effect of warfarin. Occasional single doses are usually handled differently, but this needs professional advice.",
+      "effects": "Changes in INR, increased bruising or bleeding with sustained use.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Documented interaction",
+      "lastReviewed": "2026-08-22"
+    },
+    {
+      "id": "int-warfarin-amoxicillin",
+      "ingredients": [
+        "Warfarin",
+        "Amoxicillin"
+      ],
+      "severity": "moderate",
+      "explanation": "Antibiotics can alter gut flora that produce vitamin K, which may change the effect of warfarin. INR monitoring is typically arranged by the prescriber.",
+      "effects": "Possible change in INR and bleeding tendency during the antibiotic course.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Documented interaction",
+      "lastReviewed": "2026-07-30"
+    },
+    {
+      "id": "int-aspirin-ibuprofen",
+      "ingredients": [
+        "Aspirin",
+        "Ibuprofen"
+      ],
+      "severity": "moderate",
+      "explanation": "Ibuprofen can interfere with the antiplatelet effect of low-dose aspirin and increases the risk of gastrointestinal irritation when used together.",
+      "effects": "Stomach pain, heartburn, bleeding risk, reduced cardioprotective effect of aspirin.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Documented interaction",
+      "lastReviewed": "2026-06-18"
+    },
+    {
+      "id": "int-ibuprofen-amlodipine",
+      "ingredients": [
+        "Ibuprofen",
+        "Amlodipine"
+      ],
+      "severity": "moderate",
+      "explanation": "NSAIDs can reduce the blood-pressure-lowering effect of medicines such as amlodipine and may affect kidney function, particularly with dehydration or long-term use.",
+      "effects": "Less stable blood pressure control, fluid retention, reduced kidney function with prolonged use.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Documented interaction",
+      "lastReviewed": "2026-05-09"
+    },
+    {
+      "id": "int-metformin-ciprofloxacin",
+      "ingredients": [
+        "Metformin",
+        "Ciprofloxacin"
+      ],
+      "severity": "moderate",
+      "explanation": "Fluoroquinolones can disturb blood glucose control in people treated for diabetes. Monitoring is decided by the treating clinician.",
+      "effects": "Unusual swings in blood glucose, weakness, confusion, sweating.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Documented interaction",
+      "lastReviewed": "2026-04-21"
+    },
+    {
+      "id": "int-antihistamines",
+      "ingredients": [
+        "Cetirizine",
+        "Chlorpheniramine"
+      ],
+      "severity": "moderate",
+      "explanation": "Both medicines are antihistamines with sedating potential. Taken together, the sedative effect can add up and duplication of the same therapeutic class is possible.",
+      "effects": "Drowsiness, reduced alertness, dry mouth, impaired coordination.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Documented interaction",
+      "lastReviewed": "2026-03-11"
+    },
+    {
+      "id": "int-omeprazole-warfarin",
+      "ingredients": [
+        "Omeprazole",
+        "Warfarin"
+      ],
+      "severity": "moderate",
+      "explanation": "Omeprazole can inhibit the metabolism of warfarin in some people, potentially increasing its effect.",
+      "effects": "Possible rise in INR, bruising or bleeding.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Documented interaction",
+      "lastReviewed": "2026-02-14"
+    },
+    {
+      "id": "int-pseudoephedrine-amlodipine",
+      "ingredients": [
+        "Phenylephrine",
+        "Amlodipine"
+      ],
+      "severity": "moderate",
+      "explanation": "Decongestants can raise blood pressure and may oppose the effect of blood-pressure medicines such as amlodipine.",
+      "effects": "Raised blood pressure, palpitations, headache.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Documented interaction",
+      "lastReviewed": "2026-01-19"
+    },
+    {
+      "id": "int-atorvastatin-omeprazole",
+      "ingredients": [
+        "Atorvastatin",
+        "Omeprazole"
+      ],
+      "severity": "minor",
+      "explanation": "A modest pharmacokinetic interaction has been described. It is usually managed by routine monitoring rather than avoidance.",
+      "effects": "Small change in statin exposure; muscle symptoms are uncommon but should be reported.",
+      "source": "Demo interaction evidence set (illustrative — not a clinical database)",
+      "evidenceLevel": "Theoretical / limited",
+      "lastReviewed": "2025-12-02"
+    }
+  ],
+  "professionals": [
+    {
+      "id": "pro-meera",
+      "name": "Dr. Meera Nair",
+      "role": "doctor",
+      "specialty": "Internal medicine",
+      "verified": true,
+      "registration": "KMC-2011-44821",
+      "facility": "Sakra Health, Bengaluru"
+    },
+    {
+      "id": "pro-arjun",
+      "name": "Dr. Arjun Menon",
+      "role": "doctor",
+      "specialty": "Endocrinology",
+      "verified": true,
+      "registration": "KMC-2009-31872",
+      "facility": "Manipal Clinic, Bengaluru"
+    },
+    {
+      "id": "pro-rahul",
+      "name": "Rahul Shetty",
+      "role": "pharmacist",
+      "specialty": "Clinical pharmacy",
+      "verified": true,
+      "registration": "PCI-KA-2016-2291",
+      "facility": "MedPlus Pharmacy, Indiranagar"
+    },
+    {
+      "id": "pro-sneha",
+      "name": "Sneha Kulkarni",
+      "role": "pharmacist",
+      "specialty": "Community pharmacy",
+      "verified": true,
+      "registration": "PCI-KA-2018-5540",
+      "facility": "Wellness Forever, Koramangala"
+    },
+    {
+      "id": "pro-kavya",
+      "name": "Dr. Kavya Rao",
+      "role": "doctor",
+      "specialty": "Dermatology",
+      "verified": false,
+      "registration": "Pending review",
+      "facility": "Independent practice"
+    }
+  ],
+  "pharmacies": [
+    {
+      "id": "ph-1",
+      "name": "MedPlus Pharmacy — Indiranagar",
+      "address": "12, 100 Feet Road, Indiranagar, Bengaluru 560038",
+      "phone": "+91 80 4123 8877",
+      "hours": "08:00–23:00, daily",
+      "distanceKm": 0.8,
+      "openNow": true,
+      "integration": "connected",
+      "coords": {
+        "lat": 12.9719,
+        "lng": 77.6412
+      },
+      "inventory": {
+        "med-dolo-650": {
+          "status": "confirmed",
+          "updatedAt": "2026-12-05T09:20:00"
+        },
+        "med-amlopres-5": {
+          "status": "confirmed",
+          "updatedAt": "2026-12-05T09:20:00"
+        },
+        "med-glycomet-500": {
+          "status": "confirmed",
+          "updatedAt": "2026-12-05T09:20:00"
+        },
+        "med-brufen-400": {
+          "status": "reported",
+          "updatedAt": "2026-12-02T18:05:00"
+        },
+        "med-augmentin-625": {
+          "status": "out_of_stock",
+          "updatedAt": "2026-12-05T09:20:00"
+        }
+      }
+    },
+    {
+      "id": "ph-2",
+      "name": "Wellness Forever — Koramangala",
+      "address": "80 Feet Road, 4th Block, Koramangala, Bengaluru 560034",
+      "phone": "+91 80 4890 1122",
+      "hours": "09:00–22:00, daily",
+      "distanceKm": 3.4,
+      "openNow": true,
+      "integration": "reported",
+      "coords": {
+        "lat": 12.9352,
+        "lng": 77.6245
+      },
+      "inventory": {
+        "med-dolo-650": {
+          "status": "reported",
+          "updatedAt": "2026-12-03T14:10:00"
+        },
+        "med-augmentin-625": {
+          "status": "reported",
+          "updatedAt": "2026-12-03T14:10:00"
+        },
+        "med-omez-20": {
+          "status": "reported",
+          "updatedAt": "2026-12-01T10:00:00"
+        }
+      }
+    },
+    {
+      "id": "ph-3",
+      "name": "Apollo Pharmacy — Domlur",
+      "address": "Old Airport Road, Domlur, Bengaluru 560071",
+      "phone": "+91 80 4712 6600",
+      "hours": "24 hours",
+      "distanceKm": 2.1,
+      "openNow": true,
+      "integration": "connected",
+      "coords": {
+        "lat": 12.9609,
+        "lng": 77.6387
+      },
+      "inventory": {
+        "med-augmentin-625": {
+          "status": "confirmed",
+          "updatedAt": "2026-12-05T07:55:00"
+        },
+        "med-dolo-650": {
+          "status": "confirmed",
+          "updatedAt": "2026-12-05T07:55:00"
+        },
+        "med-warf-5": {
+          "status": "confirmed",
+          "updatedAt": "2026-12-05T07:55:00"
+        }
+      }
+    },
+    {
+      "id": "ph-4",
+      "name": "Sri Ganesh Medicals — HAL 2nd Stage",
+      "address": "HAL 2nd Stage, Indiranagar, Bengaluru 560008",
+      "phone": "+91 80 2521 0044",
+      "hours": "09:00–21:00, Mon–Sat",
+      "distanceKm": 1.6,
+      "openNow": false,
+      "integration": "none",
+      "coords": {
+        "lat": 12.9668,
+        "lng": 77.6478
+      },
+      "inventory": {}
+    },
+    {
+      "id": "ph-5",
+      "name": "Trust Chemists — Jayanagar",
+      "address": "11th Main, 4th Block, Jayanagar, Bengaluru 560011",
+      "phone": "+91 80 2663 5590",
+      "hours": "08:30–22:30, daily",
+      "distanceKm": 5.9,
+      "openNow": true,
+      "integration": "reported",
+      "coords": {
+        "lat": 12.9255,
+        "lng": 77.5831
+      },
+      "inventory": {
+        "med-glycomet-500": {
+          "status": "reported",
+          "updatedAt": "2026-11-28T17:45:00"
+        },
+        "med-brufen-400": {
+          "status": "out_of_stock",
+          "updatedAt": "2026-11-28T17:45:00"
+        }
+      }
+    },
+    {
+      "id": "ph-6",
+      "name": "Nagarjuna Pharmacy — Whitefield",
+      "address": "ITPL Main Road, Whitefield, Bengaluru 560066",
+      "phone": "+91 80 2845 3301",
+      "hours": "09:00–23:00, daily",
+      "distanceKm": 14.2,
+      "openNow": true,
+      "integration": "connected",
+      "coords": {
+        "lat": 12.9698,
+        "lng": 77.75
+      },
+      "inventory": {
+        "med-dolo-650": {
+          "status": "confirmed",
+          "updatedAt": "2026-12-04T20:30:00"
+        },
+        "med-augmentin-625": {
+          "status": "reported",
+          "updatedAt": "2026-12-04T20:30:00"
+        }
+      }
+    }
+  ],
+  "professionalPatients": [
+    {
+      "id": "user-ananya",
+      "name": "Ananya Rao",
+      "age": 30,
+      "sex": "Female",
+      "conditions": [
+        "Type 2 diabetes",
+        "Seasonal allergic rhinitis"
+      ],
+      "allergyCount": 3,
+      "medicationCount": 5,
+      "openFindings": 2,
+      "lastReview": "2026-11-27",
+      "authorization": "Patient-shared record"
+    },
+    {
+      "id": "user-ravi",
+      "name": "Ravi Kumar",
+      "age": 58,
+      "sex": "Male",
+      "conditions": [
+        "Atrial fibrillation",
+        "Hypertension"
+      ],
+      "allergyCount": 0,
+      "medicationCount": 4,
+      "openFindings": 1,
+      "lastReview": "2026-11-19",
+      "authorization": "Patient-shared record"
+    },
+    {
+      "id": "user-fatima",
+      "name": "Fatima Shaikh",
+      "age": 41,
+      "sex": "Female",
+      "conditions": [
+        "Asthma",
+        "Migraine"
+      ],
+      "allergyCount": 2,
+      "medicationCount": 3,
+      "openFindings": 0,
+      "lastReview": "2026-10-30",
+      "authorization": "Patient-shared record"
+    }
+  ],
+  "professionalReviews": [
+    {
+      "id": "rev-1043",
+      "patientId": "user-ananya",
+      "patientName": "Ananya Rao",
+      "subject": "Possible duplication — Dolo 650 and Sinarest",
+      "component": "duplication",
+      "severity": "moderate",
+      "status": "pending",
+      "requestedOn": "2026-11-28",
+      "automatedFinding": "Both products contain paracetamol; combined exposure may be higher than intended.",
+      "source": "Demo medicine catalogue",
+      "assignedTo": "pro-meera"
+    },
+    {
+      "id": "rev-1051",
+      "patientId": "user-ravi",
+      "patientName": "Ravi Kumar",
+      "subject": "Serious interaction — Warf 5 and Ecosprin 75",
+      "component": "interaction",
+      "severity": "major",
+      "status": "in_progress",
+      "requestedOn": "2026-11-30",
+      "automatedFinding": "Warfarin and aspirin both affect clotting, increasing bleeding risk.",
+      "source": "Demo interaction evidence set",
+      "assignedTo": "pro-meera"
+    },
+    {
+      "id": "rev-1052",
+      "patientId": "user-fatima",
+      "patientName": "Fatima Shaikh",
+      "subject": "Allergy record needs confirmation",
+      "component": "allergy",
+      "severity": "moderate",
+      "status": "pending",
+      "requestedOn": "2026-12-02",
+      "automatedFinding": "Suspected aspirin allergy recorded without professional confirmation.",
+      "source": "Patient-entered allergy record",
+      "assignedTo": "pro-rahul"
+    }
+  ],
+  "adminUsers": [
+    {
+      "id": "user-ananya",
+      "name": "Ananya Rao",
+      "email": "patient@medora.demo",
+      "role": "patient",
+      "verified": true,
+      "joined": "2025-02-11",
+      "lastActive": "2026-12-05",
+      "status": "active"
+    },
+    {
+      "id": "user-ravi",
+      "name": "Ravi Kumar",
+      "email": "ravi.kumar@example.com",
+      "role": "patient",
+      "verified": true,
+      "joined": "2025-04-22",
+      "lastActive": "2026-12-04",
+      "status": "active"
+    },
+    {
+      "id": "user-fatima",
+      "name": "Fatima Shaikh",
+      "email": "fatima.shaikh@example.com",
+      "role": "patient",
+      "verified": true,
+      "joined": "2025-06-07",
+      "lastActive": "2026-12-03",
+      "status": "active"
+    },
+    {
+      "id": "user-meera",
+      "name": "Dr. Meera Nair",
+      "email": "doctor@medora.demo",
+      "role": "doctor",
+      "verified": true,
+      "joined": "2024-11-19",
+      "lastActive": "2026-12-05",
+      "status": "active"
+    },
+    {
+      "id": "user-arjun",
+      "name": "Dr. Arjun Menon",
+      "email": "arjun.menon@example.com",
+      "role": "doctor",
+      "verified": true,
+      "joined": "2024-12-02",
+      "lastActive": "2026-12-01",
+      "status": "active"
+    },
+    {
+      "id": "user-rahul",
+      "name": "Rahul Shetty",
+      "email": "pharmacist@medora.demo",
+      "role": "pharmacist",
+      "verified": true,
+      "joined": "2025-01-08",
+      "lastActive": "2026-12-05",
+      "status": "active"
+    },
+    {
+      "id": "user-sneha",
+      "name": "Sneha Kulkarni",
+      "email": "sneha.k@example.com",
+      "role": "pharmacist",
+      "verified": true,
+      "joined": "2025-03-16",
+      "lastActive": "2026-11-29",
+      "status": "active"
+    },
+    {
+      "id": "user-kavya",
+      "name": "Dr. Kavya Rao",
+      "email": "pending.doctor@medora.demo",
+      "role": "doctor",
+      "verified": false,
+      "joined": "2026-11-29",
+      "lastActive": "2026-12-04",
+      "status": "active"
+    },
+    {
+      "id": "user-admin",
+      "name": "Priya Deshpande",
+      "email": "admin@medora.demo",
+      "role": "admin",
+      "verified": true,
+      "joined": "2024-10-01",
+      "lastActive": "2026-12-05",
+      "status": "active"
+    }
+  ],
+  "dataSources": [
+    {
+      "id": "src-1",
+      "name": "Medicine catalogue (demo)",
+      "type": "Internal catalogue",
+      "status": "Demo data",
+      "records": 17,
+      "updated": "2026-12-04",
+      "note": "Illustrative products and ingredients."
+    },
+    {
+      "id": "src-2",
+      "name": "Interaction evidence set (demo)",
+      "type": "Interaction rules",
+      "status": "Demo data",
+      "records": 12,
+      "updated": "2026-12-02",
+      "note": "Illustrative severity and explanations."
+    },
+    {
+      "id": "src-3",
+      "name": "CDSCO approved medicines",
+      "type": "Regulator",
+      "status": "Not connected",
+      "records": 0,
+      "updated": "—",
+      "note": "Phase 2 integration required."
+    },
+    {
+      "id": "src-4",
+      "name": "Pharmacy inventory feed (demo)",
+      "type": "Partner feed",
+      "status": "Demo data",
+      "records": 6,
+      "updated": "2026-12-05",
+      "note": "Availability is illustrative, not live stock."
+    },
+    {
+      "id": "src-5",
+      "name": "Ingredient master",
+      "type": "Internal master data",
+      "status": "Demo data",
+      "records": 42,
+      "updated": "2026-11-30",
+      "note": "Includes inactive ingredient coverage gaps."
+    }
+  ],
+  "ingestionRuns": [
+    {
+      "id": "ing-441",
+      "dataset": "Medicine catalogue (demo)",
+      "started": "2026-12-04 02:10",
+      "status": "completed",
+      "records": 17,
+      "rejected": 0,
+      "duration": "38 s"
+    },
+    {
+      "id": "ing-440",
+      "dataset": "Interaction evidence set (demo)",
+      "started": "2026-12-02 02:10",
+      "status": "completed",
+      "records": 12,
+      "rejected": 0,
+      "duration": "21 s"
+    },
+    {
+      "id": "ing-439",
+      "dataset": "Ingredient master",
+      "started": "2026-11-30 02:10",
+      "status": "completed_with_warnings",
+      "records": 42,
+      "rejected": 3,
+      "duration": "1 m 12 s"
+    },
+    {
+      "id": "ing-438",
+      "dataset": "CDSCO approved medicines",
+      "started": "—",
+      "status": "not_configured",
+      "records": 0,
+      "rejected": 0,
+      "duration": "—"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "aud-9001",
+      "actor": "Priya Deshpande",
+      "action": "professional.verification.approved",
+      "target": "Dr. Meera Nair",
+      "timestamp": "2026-12-05 09:12",
+      "session": "web · 10.2.4.18"
+    },
+    {
+      "id": "aud-9000",
+      "actor": "System",
+      "action": "dataset.ingestion.completed",
+      "target": "Medicine catalogue (demo)",
+      "timestamp": "2026-12-04 02:11",
+      "session": "ingestion-worker"
+    },
+    {
+      "id": "aud-8999",
+      "actor": "Dr. Meera Nair",
+      "action": "review.decision.recorded",
+      "target": "Review rev-1042",
+      "timestamp": "2026-11-27 16:40",
+      "session": "web · 10.2.9.51"
+    },
+    {
+      "id": "aud-8998",
+      "actor": "Ananya Rao",
+      "action": "report.shared",
+      "target": "Dr. Meera Nair",
+      "timestamp": "2026-11-25 18:22",
+      "session": "web · 10.2.11.7"
+    },
+    {
+      "id": "aud-8997",
+      "actor": "Priya Deshpande",
+      "action": "user.role.updated",
+      "target": "Sneha Kulkarni",
+      "timestamp": "2026-11-22 11:03",
+      "session": "web · 10.2.4.18"
+    },
+    {
+      "id": "aud-8996",
+      "actor": "System",
+      "action": "translation.coverage.snapshot",
+      "target": "All locales",
+      "timestamp": "2026-11-20 03:00",
+      "session": "scheduler"
+    },
+    {
+      "id": "aud-8995",
+      "actor": "Rahul Shetty",
+      "action": "pharmacy.stock.reported",
+      "target": "MedPlus Pharmacy — Indiranagar",
+      "timestamp": "2026-11-19 14:45",
+      "session": "web · 10.2.13.63"
+    },
+    {
+      "id": "aud-8994",
+      "actor": "Priya Deshpande",
+      "action": "professional.verification.rejected",
+      "target": "Unnamed applicant",
+      "timestamp": "2026-11-18 10:16",
+      "session": "web · 10.2.4.18"
+    }
+  ],
+  "consentSummary": {
+    "totalUsers": 9,
+    "healthConsentGranted": 9,
+    "sharingConsentGranted": 7,
+    "researchConsentGranted": 2,
+    "deletionRequestsOpen": 1
+  },
+  "patientRecord": {
+    "patient": {
+      "id": "user-ananya",
+      "name": "Ananya Rao",
+      "email": "patient@medora.demo",
+      "mobile": "+91 98450 11223",
+      "dob": "1996-04-18",
+      "gender": "Female",
+      "bloodGroup": "O+",
+      "address": "Indiranagar, Bengaluru, Karnataka",
+      "memberSince": "2025-02-11",
+      "emailVerified": true,
+      "language": "en",
+      "emergencyContact": {
+        "name": "Vikram Rao",
+        "relation": "Brother",
+        "phone": "+91 99801 44712"
+      }
+    },
+    "conditions": [
+      {
+        "id": "cond-1",
+        "name": "Type 2 diabetes mellitus",
+        "type": "clinician",
+        "recordedBy": "Dr. Arjun Menon",
+        "recordedOn": "2024-05-10",
+        "notes": "Managed with metformin and lifestyle changes. Reviewed every six months."
+      },
+      {
+        "id": "cond-2",
+        "name": "Migraine without aura",
+        "type": "patient",
+        "recordedBy": "Patient",
+        "recordedOn": "2022-09-03",
+        "notes": "Reported roughly twice a month, usually stress related."
+      },
+      {
+        "id": "cond-3",
+        "name": "Seasonal allergic rhinitis",
+        "type": "clinician",
+        "recordedBy": "Dr. Meera Nair",
+        "recordedOn": "2023-02-17",
+        "notes": "Worse during the monsoon season; managed with antihistamines when needed."
+      }
+    ],
+    "allergies": [
+      {
+        "id": "alg-1",
+        "allergen": "Penicillin",
+        "type": "known",
+        "reaction": "Widespread hives and facial swelling",
+        "severity": "severe",
+        "dateOfReaction": "2021-03-14",
+        "medicineOrSubstance": "Amoxicillin",
+        "professionalConfirmed": true,
+        "confirmedBy": "Dr. Meera Nair",
+        "notes": "Avoided all penicillins since the reaction. Documented in the hospital record.",
+        "document": "allergy-note-penicillin.jpg"
+      },
+      {
+        "id": "alg-2",
+        "allergen": "Ibuprofen",
+        "type": "suspected",
+        "reaction": "Stomach pain and nausea",
+        "severity": "moderate",
+        "dateOfReaction": "2024-08-02",
+        "medicineOrSubstance": "Brufen 400",
+        "professionalConfirmed": false,
+        "confirmedBy": null,
+        "notes": "Patient-reported. Has not been formally assessed.",
+        "document": null
+      },
+      {
+        "id": "alg-3",
+        "allergen": "Dust mite",
+        "type": "known",
+        "reaction": "Sneezing and itchy eyes",
+        "severity": "mild",
+        "dateOfReaction": "2019-11-20",
+        "medicineOrSubstance": "Environmental allergen",
+        "professionalConfirmed": true,
+        "confirmedBy": "Dr. Meera Nair",
+        "notes": "Environmental allergy; no medicine avoidance required.",
+        "document": null
+      }
+    ],
+    "medications": [
+      {
+        "id": "m-1",
+        "medicineId": "med-glycomet-500",
+        "name": "Metformin",
+        "brand": "Glycomet 500",
+        "strength": "500 mg",
+        "form": "Tablet",
+        "dosage": "1 tablet twice daily with meals",
+        "frequency": "twice_daily",
+        "times": [
+          "08:00",
+          "20:00"
+        ],
+        "startedOn": "2024-05-10",
+        "prescribedBy": "Dr. Arjun Menon",
+        "source": "professional",
+        "active": true
+      },
+      {
+        "id": "m-2",
+        "medicineId": "med-amlopres-5",
+        "name": "Amlodipine",
+        "brand": "Amlopres 5",
+        "strength": "5 mg",
+        "form": "Tablet",
+        "dosage": "1 tablet once daily in the morning",
+        "frequency": "daily",
+        "times": [
+          "09:00"
+        ],
+        "startedOn": "2025-01-15",
+        "prescribedBy": "Dr. Meera Nair",
+        "source": "professional",
+        "active": true
+      },
+      {
+        "id": "m-3",
+        "medicineId": "med-omez-20",
+        "name": "Omeprazole",
+        "brand": "Omez 20",
+        "strength": "20 mg",
+        "form": "Capsule",
+        "dosage": "1 capsule before breakfast",
+        "frequency": "daily",
+        "times": [
+          "07:30"
+        ],
+        "startedOn": "2026-11-20",
+        "prescribedBy": "Dr. Meera Nair",
+        "source": "professional",
+        "active": true
+      },
+      {
+        "id": "m-4",
+        "medicineId": "med-dolo-650",
+        "name": "Paracetamol",
+        "brand": "Dolo 650",
+        "strength": "650 mg",
+        "form": "Tablet",
+        "dosage": "1 tablet when needed for fever, as advised",
+        "frequency": "as_needed",
+        "times": [],
+        "startedOn": "2026-11-26",
+        "prescribedBy": "Dr. Meera Nair",
+        "source": "professional",
+        "active": true
+      },
+      {
+        "id": "m-5",
+        "medicineId": "med-sinarest",
+        "name": "Chlorpheniramine + Paracetamol + Phenylephrine",
+        "brand": "Sinarest",
+        "strength": "2 mg / 325 mg / 5 mg",
+        "form": "Tablet",
+        "dosage": "1 tablet up to twice daily for cold symptoms",
+        "frequency": "twice_daily",
+        "times": [
+          "09:00",
+          "21:00"
+        ],
+        "startedOn": "2026-11-27",
+        "prescribedBy": "Patient (self-selected over-the-counter product)",
+        "source": "patient",
+        "active": true
+      }
+    ],
+    "previousMedications": [
+      {
+        "id": "pm-1",
+        "medicineId": "med-augmentin-625",
+        "name": "Amoxicillin + Clavulanic acid",
+        "brand": "Augmentin 625",
+        "strength": "500 mg / 125 mg",
+        "form": "Tablet",
+        "dosage": "1 tablet twice daily",
+        "startedOn": "2026-11-09",
+        "endedOn": "2026-11-11",
+        "prescribedBy": "Dr. Meera Nair",
+        "reason": "Stopped after an allergic reaction; recorded penicillin allergy."
+      },
+      {
+        "id": "pm-2",
+        "medicineId": "med-voveran-50",
+        "name": "Diclofenac",
+        "brand": "Voveran 50",
+        "strength": "50 mg",
+        "form": "Tablet",
+        "dosage": "1 tablet twice daily for 3 days",
+        "startedOn": "2025-06-02",
+        "endedOn": "2025-06-05",
+        "prescribedBy": "Dr. Meera Nair",
+        "reason": "Lower back pain; completed short course."
+      }
+    ],
+    "measurements": [
+      {
+        "id": "ms-1",
+        "label": "HbA1c",
+        "value": "7.1",
+        "unit": "%",
+        "measuredOn": "2026-09-12",
+        "source": "Laboratory report"
+      },
+      {
+        "id": "ms-2",
+        "label": "Blood pressure",
+        "value": "126/82",
+        "unit": "mmHg",
+        "measuredOn": "2026-11-02",
+        "source": "Clinic visit"
+      },
+      {
+        "id": "ms-3",
+        "label": "Weight",
+        "value": "58",
+        "unit": "kg",
+        "measuredOn": "2026-10-20",
+        "source": "Patient reported"
+      },
+      {
+        "id": "ms-4",
+        "label": "Fasting blood glucose",
+        "value": "132",
+        "unit": "mg/dL",
+        "measuredOn": "2026-09-12",
+        "source": "Laboratory report"
+      }
+    ],
+    "documents": [
+      {
+        "id": "doc-1",
+        "name": "HbA1c and CBC — September 2026",
+        "category": "laboratory",
+        "uploadedOn": "2026-09-14",
+        "type": "PDF",
+        "size": 248000,
+        "source": "imported"
+      },
+      {
+        "id": "doc-2",
+        "name": "Prescription — Metformin initiation",
+        "category": "prescription",
+        "uploadedOn": "2024-05-10",
+        "type": "PDF",
+        "size": 96000,
+        "source": "clinician"
+      },
+      {
+        "id": "doc-3",
+        "name": "Allergy note — Penicillin reaction",
+        "category": "clinical_note",
+        "uploadedOn": "2021-03-16",
+        "type": "JPG",
+        "size": 640000,
+        "source": "clinician"
+      }
+    ],
+    "screeningHistory": [
+      {
+        "id": "scr-1",
+        "date": "2026-11-24",
+        "symptoms": [
+          "Fever",
+          "Sore throat",
+          "Fatigue"
+        ],
+        "duration": "3 days",
+        "severity": "moderate",
+        "result": "moderate",
+        "areas": [
+          "Upper respiratory symptoms",
+          "Persistent fever"
+        ],
+        "nextStep": "Arrange a medical assessment if the fever persists or breathing becomes difficult.",
+        "professionalAssessmentAdvised": true
+      }
+    ],
+    "allergyChecks": [
+      {
+        "id": "ac-1",
+        "date": "2026-11-28",
+        "medicineId": "med-augmentin-625",
+        "medicineName": "Augmentin 625",
+        "category": "known_conflict",
+        "summary": "Penicillin allergy matches the amoxicillin content of this product."
+      },
+      {
+        "id": "ac-2",
+        "date": "2026-11-15",
+        "medicineId": "med-brufen-400",
+        "medicineName": "Brufen 400",
+        "category": "known_conflict",
+        "summary": "Recorded suspected ibuprofen allergy matches the active ingredient."
+      },
+      {
+        "id": "ac-3",
+        "date": "2026-10-02",
+        "medicineId": "med-cetzine-10",
+        "medicineName": "Cetzine 10",
+        "category": "no_match",
+        "summary": "No match with recorded allergies. This does not certify the medicine as safe."
+      }
+    ],
+    "interactionChecks": [
+      {
+        "id": "ic-1",
+        "date": "2026-11-22",
+        "medicineNames": [
+          "Brufen 400",
+          "Amlopres 5"
+        ],
+        "overall": "potential",
+        "findingCount": 1,
+        "summary": "NSAIDs may reduce blood pressure control with amlodipine."
+      },
+      {
+        "id": "ic-2",
+        "date": "2026-11-02",
+        "medicineNames": [
+          "Dolo 650",
+          "Omez 20"
+        ],
+        "overall": "none",
+        "findingCount": 0,
+        "summary": "No known interaction identified in the available demo data."
+      }
+    ],
+    "duplicationChecks": [
+      {
+        "id": "dc-1",
+        "date": "2026-11-28",
+        "first": "Dolo 650",
+        "second": "Sinarest",
+        "category": "confirmed",
+        "shared": [
+          "Paracetamol"
+        ]
+      }
+    ],
+    "reminders": [
+      {
+        "id": "rem-1",
+        "medicineId": "med-glycomet-500",
+        "medicineName": "Glycomet 500",
+        "dose": "500 mg",
+        "frequency": "twice_daily",
+        "times": [
+          "08:00",
+          "20:00"
+        ],
+        "startDate": "2024-05-10",
+        "endDate": "",
+        "status": "active",
+        "notes": "Take with meals.",
+        "confirmedBy": "Dr. Arjun Menon",
+        "createdBy": "professional"
+      },
+      {
+        "id": "rem-2",
+        "medicineId": "med-amlopres-5",
+        "medicineName": "Amlopres 5",
+        "dose": "5 mg",
+        "frequency": "daily",
+        "times": [
+          "09:00"
+        ],
+        "startDate": "2025-01-15",
+        "endDate": "",
+        "status": "active",
+        "notes": "",
+        "confirmedBy": null,
+        "createdBy": "patient"
+      }
+    ],
+    "notifications": [
+      {
+        "id": "ntf-1",
+        "type": "duplication",
+        "title": "Possible medication duplication",
+        "body": "Dolo 650 and Sinarest both contain paracetamol. Review the duplication finding before taking both.",
+        "date": "2026-11-28T09:12:00",
+        "read": false,
+        "link": "/app/duplication"
+      },
+      {
+        "id": "ntf-2",
+        "type": "review",
+        "title": "Allergy review completed",
+        "body": "Dr. Meera Nair reviewed the penicillin allergy finding and recorded a professional decision.",
+        "date": "2026-11-27T16:40:00",
+        "read": true,
+        "link": "/app/reviews"
+      },
+      {
+        "id": "ntf-3",
+        "type": "report",
+        "title": "Health report ready",
+        "body": "Your consolidated health report for September–November 2026 is ready to download.",
+        "date": "2026-11-26T11:05:00",
+        "read": true,
+        "link": "/app/reports"
+      },
+      {
+        "id": "ntf-4",
+        "type": "reminder",
+        "title": "Medication reminder",
+        "body": "Metformin 500 mg is scheduled for 20:00 today.",
+        "date": "2026-11-26T19:30:00",
+        "read": false,
+        "link": "/app/reminders"
+      },
+      {
+        "id": "ntf-5",
+        "type": "sync",
+        "title": "Offline records synchronised",
+        "body": "Your saved health report and medication list were synchronised successfully.",
+        "date": "2026-11-25T08:20:00",
+        "read": true,
+        "link": "/app/offline"
+      }
+    ],
+    "reviews": [
+      {
+        "id": "rev-1042",
+        "subject": "Allergy conflict — Augmentin 625",
+        "component": "allergy",
+        "status": "completed",
+        "requestedOn": "2026-11-25",
+        "completedOn": "2026-11-27",
+        "reviewer": "Dr. Meera Nair",
+        "reviewerRole": "doctor",
+        "automatedFinding": "Amoxicillin content is in the penicillin class, matching the recorded penicillin allergy.",
+        "professionalDecision": "Penicillin-class allergy confirmed from the documented reaction. Avoid penicillins and use an alternative antibiotic class if treatment is needed.",
+        "notes": "Patient advised to carry the allergy information and inform any prescriber.",
+        "patientMessage": "Please review the allergy conflict before I take this antibiotic."
+      },
+      {
+        "id": "rev-1043",
+        "subject": "Possible duplication — Dolo 650 and Sinarest",
+        "component": "duplication",
+        "status": "pending",
+        "requestedOn": "2026-11-28",
+        "completedOn": null,
+        "reviewer": null,
+        "reviewerRole": null,
+        "automatedFinding": "Both products contain paracetamol, so the combined exposure may be higher than intended.",
+        "professionalDecision": null,
+        "notes": null,
+        "patientMessage": "I took both for a cold. Is this a problem?"
+      }
+    ],
+    "alerts": [
+      {
+        "id": "alert-1",
+        "type": "duplication",
+        "severity": "moderate",
+        "title": "Paracetamol appears in two current products",
+        "body": "Dolo 650 and Sinarest both contain paracetamol. Check the total daily amount with a pharmacist.",
+        "date": "2026-11-28",
+        "resolved": false
+      },
+      {
+        "id": "alert-2",
+        "type": "review",
+        "severity": "info",
+        "title": "Review pending",
+        "body": "A duplication review request is waiting for a professional response.",
+        "date": "2026-11-28",
+        "resolved": false
+      }
+    ],
+    "consents": [
+      {
+        "id": "consent-health",
+        "label": "Health data processing for medicine safety features",
+        "status": "granted",
+        "updatedOn": "2025-02-11",
+        "required": true
+      },
+      {
+        "id": "consent-sharing",
+        "label": "Share selected records with verified professionals",
+        "status": "granted",
+        "updatedOn": "2026-11-25",
+        "required": false
+      },
+      {
+        "id": "consent-research",
+        "label": "Optional anonymised research use (not used in this prototype)",
+        "status": "withdrawn",
+        "updatedOn": "2025-02-11",
+        "required": false
+      }
+    ],
+    "sessions": [
+      {
+        "id": "ses-1",
+        "device": "Chrome on Windows",
+        "location": "Bengaluru, IN",
+        "lastActive": "2026-12-05T09:40:00",
+        "current": true
+      },
+      {
+        "id": "ses-2",
+        "device": "Safari on iPhone",
+        "location": "Bengaluru, IN",
+        "lastActive": "2026-12-03T21:10:00",
+        "current": false
+      }
+    ],
+    "preferences": {
+      "emailNotifications": true,
+      "smsNotifications": false,
+      "inAppNotifications": true,
+      "medicationReminders": true,
+      "productUpdates": false,
+      "lowDataMode": false
+    }
+  }
+}
