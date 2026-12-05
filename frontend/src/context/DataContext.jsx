@@ -528,6 +528,19 @@ export function DataProvider({ children }) {
     [commit]
   );
 
+  /** Re-read the record from the service so server-created alerts appear. */
+  const refreshRecord = useCallback(async () => {
+    // Demo mode has no service to ask; its record is the cached one.
+    if (USE_MOCK || !user?.id) return null;
+    const remote = await api.records.getMine();
+    setRecord((current) => {
+      const next = preservePendingReminders(remote, current, pending > 0);
+      cacheRecord(user.id, next);
+      return next;
+    });
+    return remote;
+  }, [user?.id, pending]);
+
   /* -------------------------------------------------------------------- reviews */
   const requestReview = useCallback(
     async (payload) => {
@@ -713,6 +726,7 @@ export function DataProvider({ children }) {
       logInteractionCheck,
       logDuplicationCheck,
       addScreeningResult,
+      refreshRecord,
       requestReview,
       updateProfile,
       updatePreferences,
@@ -744,6 +758,7 @@ export function DataProvider({ children }) {
       logInteractionCheck,
       logDuplicationCheck,
       addScreeningResult,
+      refreshRecord,
       requestReview,
       updateProfile,
       updatePreferences,

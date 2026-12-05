@@ -68,7 +68,7 @@ const RESULT_CONFIG = {
 export default function MedicineCheckerPage() {
   const { medicines } = useCatalogue();
   const { t, language, meta } = useI18n();
-  const { record, loading, addMedication, logAllergyCheck } = useData();
+  const { record, loading, addMedication, logAllergyCheck, refreshRecord } = useData();
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState(medicines);
@@ -123,6 +123,11 @@ export default function MedicineCheckerPage() {
               ? response.result.crossReactivity.map((item) => `${item.allergy.allergen} / ${item.className}`).join(', ')
               : 'No recorded allergy match found in the demo catalogue.',
       });
+      if (response.result.category === 'known_conflict') {
+        // The service records an allergy alert for a conflict; re-read the
+        // record so the alert and notification appear without a page reload.
+        refreshRecord().catch(() => {});
+      }
     } catch {
       setError(t('common.errorGeneric'));
     } finally {
