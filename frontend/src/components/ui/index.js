@@ -1,6 +1,6 @@
 export { default as Button, buttonStyles } from './Button';
 export { Card, CardHeader, CardBody, SectionTitle } from './Card';
-export { Field, Input, Textarea, Select, PasswordInput, Checkbox } from './Form';
+export { Field, Input, Textarea, Select, PasswordInput, Checkbox, Toggle } from './Form';
 export {
   Alert,
   Badge,

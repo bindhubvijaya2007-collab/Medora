@@ -132,4 +132,41 @@ export function Checkbox({ label, description, id, className = '', ...rest }) {
   );
 }
 
+export function Toggle({ label, checked = false, onChange, id, disabled = false, className = '' }) {
+  const generatedId = useId();
+  const toggleId = id || generatedId;
+  return (
+    <label
+      htmlFor={toggleId}
+      className={cx('flex cursor-pointer items-center justify-between gap-4', disabled && 'cursor-not-allowed', className)}
+    >
+      {label && <span className="text-sm leading-snug text-ink-soft">{label}</span>}
+      <span
+        className={cx(
+          'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition',
+          checked ? 'bg-brand-600' : 'bg-slate-300',
+          disabled && 'opacity-60'
+        )}
+      >
+        <input
+          id={toggleId}
+          type="checkbox"
+          role="switch"
+          className="sr-only"
+          checked={checked}
+          onChange={onChange}
+          disabled={disabled}
+        />
+        <span
+          aria-hidden="true"
+          className={cx(
+            'pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition',
+            checked ? 'translate-x-[22px]' : 'translate-x-0.5'
+          )}
+        />
+      </span>
+    </label>
+  );
+}
+
 export default Field;

@@ -325,6 +325,7 @@ const en = {
   'profile.professionalNote': 'This section is recorded and signed by a verified professional.',
   'profile.noProfessional': 'No professional review recorded yet.',
   'profile.lastReviewed': 'Last reviewed',
+  'profile.memberSince': 'Member since',
 
   // ---------------------------------------------------------------- allergies
   'allergy.title': 'Allergy management',
@@ -660,6 +661,7 @@ const en = {
   'reminders.subtitle': 'Schedules you or a professional have confirmed. MEDORA never invents a dosage schedule.',
   'reminders.add': 'Add reminder',
   'reminders.medicine': 'Medicine',
+  'reminders.dose': 'Dose',
   'reminders.schedule': 'Schedule',
   'reminders.frequency': 'Frequency',
   'reminders.times': 'Times',

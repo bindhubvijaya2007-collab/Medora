@@ -361,7 +361,7 @@ export default function AppLayout() {
 
             <div className="hidden min-w-0 lg:block">
               <p className="truncate text-sm font-semibold text-ink">
-                {t('common.welcome') ? t('dashboard.welcome') : t('dashboard.welcome')}, {user?.name?.split(' ')[0]}
+                {t('dashboard.welcome')}, {user?.name?.split(' ')[0]}
               </p>
               <p className="flex items-center gap-1.5 text-[11px] text-ink-mute">
                 {online ? (
