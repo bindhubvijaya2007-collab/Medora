@@ -451,6 +451,9 @@ const ta = {
   'offline.retrySync': 'ஒத்திசைவை மீண்டும் முயற்சி',
   'offline.syncSuccess': 'ஒத்திசைவு முடிந்தது.',
   'offline.syncFailed': 'ஒத்திசைவு தோல்வியடைந்தது. உங்கள் மாற்றங்கள் இந்தச் சாதனத்தில் சேமிக்கப்பட்டுள்ளன.',
+  'offline.syncConflict': 'சில பதிவுகளை ஒத்திசைக்கும் முன் சரிபார்க்க வேண்டும்.',
+  'offline.syncConflictBody':
+    'முரண்பாடுகள் உள்ள பதிவுகள்: {count}. உங்கள் உள்ளூர் மாற்றங்கள் இந்தச் சாதனத்தில் உள்ளன.',
   'offline.downloadForOffline': 'ஆஃப்லைன் பயன்பாட்டுக்குச் சேமி',
   'offline.downloaded': 'ஆஃப்லைனில் சேமிக்கப்பட்டது',
   'offline.removeDownload': 'பதிவிறக்கத்தை அகற்று',

@@ -451,6 +451,9 @@ const hi = {
   'offline.retrySync': 'सिंक पुनः प्रयास',
   'offline.syncSuccess': 'सिंक पूरा हुआ।',
   'offline.syncFailed': 'सिंक विफल। आपके बदलाव इस डिवाइस पर सहेजे हैं।',
+  'offline.syncConflict': 'कुछ रिकॉर्ड सिंक होने से पहले समीक्षा चाहते हैं।',
+  'offline.syncConflictBody':
+    'विरोध वाले रिकॉर्ड: {count}. आपके स्थानीय बदलाव इस डिवाइस पर सुरक्षित हैं।',
   'offline.downloadForOffline': 'ऑफ़लाइन उपयोग के लिए सहेजें',
   'offline.downloaded': 'ऑफ़लाइन सहेजा',
   'offline.removeDownload': 'डाउनलोड हटाएँ',

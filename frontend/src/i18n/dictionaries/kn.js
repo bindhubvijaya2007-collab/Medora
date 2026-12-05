@@ -451,6 +451,9 @@ const kn = {
   'offline.retrySync': 'ಸಿಂಕ್ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ',
   'offline.syncSuccess': 'ಸಿಂಕ್ ಪೂರ್ಣಗೊಂಡಿದೆ.',
   'offline.syncFailed': 'ಸಿಂಕ್ ವಿಫಲವಾಯಿತು. ನಿಮ್ಮ ಬದಲಾವಣೆಗಳು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿದಿವೆ.',
+  'offline.syncConflict': 'ಕೆಲವು ದಾಖಲೆಗಳನ್ನು ಸಿಂಕ್ ಮಾಡುವ ಮೊದಲು ಪರಿಶೀಲಿಸಬೇಕು.',
+  'offline.syncConflictBody':
+    'ಸಂಘರ್ಷವಿರುವ ದಾಖಲೆಗಳು: {count}. ನಿಮ್ಮ ಸ್ಥಳೀಯ ಬದಲಾವಣೆಗಳು ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿದಿವೆ.',
   'offline.downloadForOffline': 'ಆಫ್‌ಲೈನ್ ಬಳಕೆಗೆ ಉಳಿಸಿ',
   'offline.downloaded': 'ಆಫ್‌ಲೈನ್ ಉಳಿಸಲಾಗಿದೆ',
   'offline.removeDownload': 'ಡೌನ್‌ಲೋಡ್ ತೆಗೆದುಹಾಕಿ',

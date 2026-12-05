@@ -850,13 +850,23 @@ export const syncApi = {
     return createPatientRecord();
   },
 
-  async sync() {
-    if (!USE_MOCK) return request('/sync', { method: 'POST', body: { records: [] } });
+  async sync(records = []) {
+    if (!USE_MOCK) return request('/sync', { method: 'POST', body: { records } });
     await wait(700);
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       throw new ApiError('Synchronisation needs an internet connection.', { code: 'network', status: 0 });
     }
-    return { syncedAt: new Date().toISOString(), pending: 0 };
+    return {
+      syncedAt: new Date().toISOString(),
+      pending: 0,
+      results: records.map((record) => ({
+        recordType: record.recordType,
+        recordId: record.recordId,
+        status: 'created',
+        serverVersion: record.clientVersion || 1,
+      })),
+      conflicts: [],
+    };
   },
 };
 

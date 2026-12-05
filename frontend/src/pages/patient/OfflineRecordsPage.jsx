@@ -87,16 +87,23 @@ export default function OfflineRecordsPage() {
   const [syncing, setSyncing] = useState(false);
   const [viewing, setViewing] = useState(null);
   const [clearOpen, setClearOpen] = useState(false);
+  const [conflicts, setConflicts] = useState([]);
 
   if (loading && !record) return <PageLoader label={t('common.loading')} />;
   if (!record) return <EmptyState title={t('common.noData')} />;
 
   const handleSync = async () => {
     setSyncing(true);
+    setConflicts([]);
     try {
       await syncNow();
-    } catch {
-      toast.error(t('offline.syncFailed'));
+    } catch (error) {
+      if (error?.code === 'sync_conflict') {
+        setConflicts(error.conflicts || []);
+        toast.error(t('offline.syncConflict'));
+      } else {
+        toast.error(t('offline.syncFailed'));
+      }
     } finally {
       setSyncing(false);
     }
@@ -139,6 +146,23 @@ export default function OfflineRecordsPage() {
           {!online && <span>{t('offline.outdatedWarning')}</span>}
         </div>
       </Alert>
+
+      {conflicts.length > 0 && (
+        <Alert
+          tone="warning"
+          className="mb-5"
+          title={t('offline.syncConflict')}
+        >
+          <p>{t('offline.syncConflictBody', { count: conflicts.length })}</p>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-[12px]">
+            {conflicts.map((conflict) => (
+              <li key={conflict.recordType}>
+                {conflict.recordType.replaceAll('_', ' ')}
+              </li>
+            ))}
+          </ul>
+        </Alert>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="card p-4">

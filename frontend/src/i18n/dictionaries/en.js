@@ -632,6 +632,9 @@ const en = {
   'offline.retrySync': 'Retry synchronisation',
   'offline.syncSuccess': 'Synchronisation completed.',
   'offline.syncFailed': 'Synchronisation failed. Your changes remain saved on this device.',
+  'offline.syncConflict': 'Some records need review before they can sync.',
+  'offline.syncConflictBody':
+    'Records with conflicts: {count}. Your local changes remain on this device.',
   'offline.downloadForOffline': 'Save for offline use',
   'offline.downloaded': 'Saved offline',
   'offline.removeDownload': 'Remove download',

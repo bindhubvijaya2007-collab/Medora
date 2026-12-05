@@ -451,6 +451,9 @@ const te = {
   'offline.retrySync': 'సమకాలీకరణ మళ్లీ ప్రయత్నించండి',
   'offline.syncSuccess': 'సమకాలీకరణ పూర్తయింది.',
   'offline.syncFailed': 'సమకాలీకరణ విఫలమైంది. మీ మార్పులు ఈ పరికరంలో సేవ్ చేయబడ్డాయి.',
+  'offline.syncConflict': 'కొన్ని రికార్డులను సమకాలీకరించే ముందు సమీక్షించాలి.',
+  'offline.syncConflictBody':
+    'ఘర్షణలున్న రికార్డులు: {count}. మీ స్థానిక మార్పులు ఈ పరికరంలో ఉన్నాయి.',
   'offline.downloadForOffline': 'ఆఫ్‌లైన్ ఉపయోగానికి సేవ్ చేయండి',
   'offline.downloaded': 'ఆఫ్‌లైన్ సేవ్ చేయబడింది',
   'offline.removeDownload': 'డౌన్‌లోడ్ తీసివేయండి',

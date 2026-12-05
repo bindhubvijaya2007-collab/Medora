@@ -4,11 +4,14 @@ import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import { useI18n } from '../i18n/I18nProvider';
 import {
+  addPendingChanges,
   cacheRecord,
   clearDownloads,
+  clearPendingChanges,
   getSyncMeta,
   listDownloads,
   loadCachedRecord,
+  loadPendingChanges,
   removeDownload,
   saveDownload,
   setSyncMeta,
@@ -27,6 +30,57 @@ const preservePendingReminders = (remote, cached, hasPendingChanges) => {
   );
   if (localOnly.length === 0) return remote;
   return { ...remote, reminders: [...localOnly, ...(remote.reminders || [])] };
+};
+
+// Map locally changed record collections to the sync contract. A single
+// collection can cover several top-level keys (for example medications and
+// reminders), so the queue stores sync record types rather than raw objects.
+const RECORD_SYNC_TYPES = {
+  allergies: 'allergies',
+  medications: 'medications',
+  reminders: 'medications',
+  allergyChecks: 'allergy_checks',
+  interactionChecks: 'interaction_checks',
+  duplicationChecks: 'duplication_checks',
+  reviews: 'reviews',
+  screeningHistory: 'screening',
+  patient: 'profile',
+  preferences: 'profile',
+  consents: 'profile',
+};
+
+const SYNC_PAYLOADS = {
+  allergies: (record) => ({ allergies: record.allergies || [] }),
+  medications: (record) => ({
+    current: record.medications || [],
+    previous: record.previousMedications || [],
+    reminders: record.reminders || [],
+  }),
+  allergy_checks: (record) => ({ checks: record.allergyChecks || [] }),
+  interaction_checks: (record) => ({ checks: record.interactionChecks || [] }),
+  duplication_checks: (record) => ({ checks: record.duplicationChecks || [] }),
+  reviews: (record) => ({ reviews: record.reviews || [] }),
+  screening: (record) => ({ screeningHistory: record.screeningHistory || [] }),
+  profile: (record) => ({
+    patient: record.patient,
+    preferences: record.preferences,
+    consents: record.consents || [],
+  }),
+  report: (record) => record,
+};
+
+const ALL_SYNC_TYPES = Object.keys(SYNC_PAYLOADS).filter((type) => type !== 'report');
+
+const buildSyncRecords = (record, userId, types, versions) => {
+  if (!record || !userId) return [];
+  return types
+    .filter((type) => SYNC_PAYLOADS[type])
+    .map((type) => ({
+      recordType: type,
+      recordId: userId,
+      clientVersion: Number(versions[type]) || 1,
+      payload: SYNC_PAYLOADS[type](record),
+    }));
 };
 
 /** A new patient starts with empty records — nothing is ever fabricated. */
@@ -121,7 +175,7 @@ export function DataProvider({ children }) {
     setPending(meta.pending || 0);
     setLastSync(hasSuccessfulSync ? meta.lastSync : null);
     if (!hasSuccessfulSync && meta.lastSync) {
-      setSyncMeta(user.id, { lastSync: null, pending: meta.pending || 0, source: null });
+      setSyncMeta(user.id, { ...meta, lastSync: null, source: null });
     }
     setDownloads(listDownloads(user.id));
 
@@ -160,7 +214,8 @@ export function DataProvider({ children }) {
     if (!user?.id) return;
     setPending((current) => {
       const next = current + 1;
-      setSyncMeta(user.id, { lastSync, pending: next, source: lastSync ? 'sync' : null });
+      const meta = getSyncMeta(user.id);
+      setSyncMeta(user.id, { ...meta, lastSync, pending: next, source: lastSync ? 'sync' : null });
       return next;
     });
   }, [user?.id, lastSync]);
@@ -171,7 +226,17 @@ export function DataProvider({ children }) {
       setRecord((current) => {
         if (!current) return current;
         const next = typeof updater === 'function' ? updater(current) : updater;
-        if (user?.id) cacheRecord(user.id, next);
+        if (user?.id) {
+          if (mark) {
+            const changedKeys = Object.keys(next).filter((key) => next[key] !== current[key]);
+            const types = [
+              ...new Set(changedKeys.map((key) => RECORD_SYNC_TYPES[key]).filter(Boolean)),
+            ];
+            if (changedKeys.some((key) => !RECORD_SYNC_TYPES[key])) types.push('report');
+            if (types.length > 0) addPendingChanges(user.id, types);
+          }
+          cacheRecord(user.id, next);
+        }
         return next;
       });
       if (mark) markPending();
@@ -519,15 +584,66 @@ export function DataProvider({ children }) {
   }, [user?.id, toast, t]);
 
   const syncNow = useCallback(async () => {
-    const result = await api.sync.sync();
+    const meta = user?.id ? getSyncMeta(user.id) : {};
+    const versions = { ...(meta.versions || {}) };
+    const queuedTypes = user?.id ? loadPendingChanges(user.id) : [];
+    const types =
+      queuedTypes.length > 0
+        ? queuedTypes
+        : (meta.pending || pending) > 0
+          ? ALL_SYNC_TYPES
+          : [];
+    const records = buildSyncRecords(record, user?.id, types, versions);
+    const result = await api.sync.sync(records);
+    const results = result.results || [];
+    const conflicts =
+      result.conflicts?.length > 0
+        ? result.conflicts
+        : results.filter((item) => item.status === 'conflict');
+
+    const acceptedVersions = { ...versions };
+    results.forEach((item) => {
+      if (item.status !== 'conflict' && item.serverVersion) {
+        acceptedVersions[item.recordType] = item.serverVersion;
+      }
+    });
+
+    const rejected = records.filter(
+      (item) =>
+        !results.some(
+          (accepted) =>
+            accepted.recordType === item.recordType &&
+            accepted.recordId === item.recordId &&
+            accepted.status !== 'conflict'
+        )
+    );
+
+    if (conflicts.length > 0 || rejected.length > 0) {
+      // Some records were not accepted, so keep the local queue and pending
+      // count. Server versions for accepted records are retained so a retry
+      // does not manufacture a conflict for those records.
+      if (user?.id) setSyncMeta(user.id, { ...meta, versions: acceptedVersions });
+      const error = new Error(t('offline.syncConflict'));
+      error.code = conflicts.length > 0 ? 'sync_conflict' : 'sync_incomplete';
+      error.conflicts = conflicts;
+      throw error;
+    }
+
     setLastSync(result.syncedAt);
     setPending(0);
     if (user?.id) {
-      setSyncMeta(user.id, { lastSync: result.syncedAt, pending: 0, source: 'sync' });
+      clearPendingChanges(user.id);
+      setSyncMeta(user.id, {
+        ...meta,
+        lastSync: result.syncedAt,
+        pending: 0,
+        source: 'sync',
+        versions: acceptedVersions,
+      });
     }
     toast.success(t('offline.syncSuccess'));
     return result;
-  }, [user?.id, toast, t]);
+  }, [user?.id, toast, t, record, pending]);
 
   const value = useMemo(
     () => ({

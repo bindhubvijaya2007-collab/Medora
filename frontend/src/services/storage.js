@@ -77,6 +77,16 @@ export const loadCachedRecord = (userId) => readJson(`${RECORD_PREFIX}${userId}`
 export const cachePendingChanges = (userId, changes) => writeJson(`${PENDING_PREFIX}${userId}`, changes);
 export const loadPendingChanges = (userId) => readJson(`${PENDING_PREFIX}${userId}`, []);
 
+export function addPendingChanges(userId, changes) {
+  const next = [...new Set([...loadPendingChanges(userId), ...changes])];
+  cachePendingChanges(userId, next);
+  return next;
+}
+
+export function clearPendingChanges(userId) {
+  cachePendingChanges(userId, []);
+}
+
 /* --------------------------------------------------------- offline downloads */
 /**
  * Downloads are stored per user in localStorage with a savedAt timestamp.
@@ -123,6 +133,7 @@ export function getSyncMeta(userId) {
     lastSync: null,
     pending: 0,
     source: null,
+    versions: {},
   });
 }
 
