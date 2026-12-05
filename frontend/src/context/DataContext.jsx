@@ -179,16 +179,22 @@ export function DataProvider({ children }) {
     }
     setDownloads(listDownloads(user.id));
 
+    // In demo mode there is no server holding the patient's own edits, so the
+    // locally cached record is the record. Regenerating the seed on every load
+    // dropped allergies and other entries the patient had just added.
     const loader =
-      USE_MOCK && user.id !== 'user-ananya'
-        ? Promise.resolve(blankRecord(user))
-        : api.records.getMine();
+      USE_MOCK && cached
+        ? Promise.resolve(cached)
+        : USE_MOCK && user.id !== 'user-ananya'
+          ? Promise.resolve(blankRecord(user))
+          : api.records.getMine();
 
     loader
       .then((remote) => {
         if (!active) return;
-        // The server record is authoritative. Only pending local-only reminders
-        // that the server has never seen are carried across this load.
+        // In API mode the server record is authoritative. Only pending
+        // local-only reminders that the server has never seen are carried
+        // across this load.
         const nextRecord = preservePendingReminders(
           remote,
           cached,
