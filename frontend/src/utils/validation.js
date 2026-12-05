@@ -4,20 +4,22 @@ export const mobilePattern = /^[+]?[0-9\s-]{10,15}$/;
 export const isEmail = (value = '') => emailPattern.test(value.trim());
 export const isMobile = (value = '') => !value || mobilePattern.test(value.trim());
 
-/** At least 8 characters, one letter and one number. */
+/** Mirrors the API policy: 10+ characters, upper and lower case, and a number. */
 export function passwordStrength(password = '') {
   const checks = {
-    length: password.length >= 8,
+    length: password.length >= 10,
     letter: /[A-Za-z]/.test(password),
+    upper: /[A-Z]/.test(password),
+    lower: /[a-z]/.test(password),
     number: /\d/.test(password),
-    long: password.length >= 12,
+    long: password.length >= 14,
     symbol: /[^A-Za-z0-9]/.test(password),
   };
-  const score = [checks.length, checks.letter, checks.number, checks.symbol].filter(Boolean).length;
+  const score = [checks.length, checks.upper, checks.lower, checks.number, checks.symbol].filter(Boolean).length;
   return {
     checks,
     score,
-    valid: checks.length && checks.letter && checks.number,
+    valid: checks.length && checks.letter && checks.upper && checks.number,
     label: score >= 4 ? 'strong' : score >= 3 ? 'good' : score >= 2 ? 'fair' : 'weak',
   };
 }

@@ -37,6 +37,7 @@ import { DisclaimerNote } from '../../components/shared/Clinical';
 import { authApi, profileApi } from '../../services/api';
 import { downloadJson } from '../../utils/export';
 import { formatDateTime } from '../../utils/format';
+import { passwordStrength } from '../../utils/validation';
 
 const TAB_IDS = ['account', 'language', 'notifications', 'privacy', 'sessions', 'data'];
 
@@ -124,7 +125,7 @@ export default function SettingsPage() {
     const next = {};
     if (!password.current) next.current = t('auth.requiredField');
     if (!password.next) next.next = t('auth.requiredField');
-    else if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(password.next)) next.next = t('auth.passwordWeak');
+    else if (!passwordStrength(password.next).valid) next.next = t('auth.passwordWeak');
     if (password.next !== password.confirm) next.confirm = t('auth.passwordMismatch');
     setPasswordErrors(next);
     if (Object.keys(next).length) return;

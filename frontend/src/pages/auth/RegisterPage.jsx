@@ -64,6 +64,17 @@ export default function RegisterPage() {
         setServerError(t('auth.accountExists'));
       } else if (error instanceof ApiError && error.code === 'network') {
         setServerError(t('errors.network'));
+      } else if (error instanceof ApiError && Array.isArray(error.details) && error.details.length > 0) {
+        // Surface the API's field-level reasons instead of a generic failure.
+        const fieldErrors = {};
+        error.details.forEach((detail) => {
+          if (!detail?.field || !detail?.message) return;
+          fieldErrors[detail.field] = fieldErrors[detail.field]
+            ? `${fieldErrors[detail.field]} ${detail.message}`
+            : detail.message;
+        });
+        if (Object.keys(fieldErrors).length > 0) setErrors(fieldErrors);
+        else setServerError(t('common.errorGeneric'));
       } else {
         setServerError(t('common.errorGeneric'));
       }

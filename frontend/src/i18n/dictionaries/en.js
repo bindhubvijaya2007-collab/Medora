@@ -184,7 +184,7 @@ const en = {
   'auth.requiredField': 'This field is required.',
   'auth.invalidEmail': 'Enter a valid email address.',
   'auth.invalidMobile': 'Enter a valid mobile number (10–15 digits).',
-  'auth.passwordWeak': 'Use at least 8 characters with one letter and one number.',
+  'auth.passwordWeak': 'Use at least 10 characters with an uppercase letter and a number.',
   'auth.passwordMismatch': 'Passwords do not match.',
   'auth.consentRequired': 'Please accept the required consents to continue.',
   'auth.accountExists': 'An account with this email already exists.',

@@ -167,7 +167,7 @@ const hi = {
   'auth.requiredField': 'यह फ़ील्ड आवश्यक है।',
   'auth.invalidEmail': 'मान्य ईमेल पता दर्ज करें।',
   'auth.invalidMobile': 'मान्य मोबाइल नंबर दर्ज करें (10–15 अंक)।',
-  'auth.passwordWeak': 'कम से कम 8 अक्षर, एक अक्षर और एक अंक का उपयोग करें।',
+  'auth.passwordWeak': 'कम से कम 10 अक्षर, जिनमें एक बड़ा अक्षर (A–Z) और एक अंक हो।',
   'auth.passwordMismatch': 'पासवर्ड मेल नहीं खाते।',
   'auth.consentRequired': 'जारी रखने के लिए आवश्यक सहमतियाँ स्वीकार करें।',
   'auth.accountExists': 'इस ईमेल से खाता पहले से मौजूद है।',
