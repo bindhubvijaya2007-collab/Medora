@@ -50,6 +50,14 @@ export function AuthProvider({ children }) {
     async (payload) => {
       const result = await authApi.register(payload);
       rememberVerificationToken(result);
+      // A session left over from a different account must not survive a new
+      // registration, or the next screen would open that account's data.
+      const leftover = loadSession();
+      const registeredEmail = (payload.email || '').trim().toLowerCase();
+      if (leftover?.user?.email && leftover.user.email.trim().toLowerCase() !== registeredEmail) {
+        clearSession();
+        setSession(null);
+      }
       // Demo mode auto-signs in. The real API requires email verification
       // before login, so the verification screen handles that flow.
       try {

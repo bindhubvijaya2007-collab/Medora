@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Mail, RefreshCw } from 'lucide-react';
 import { useAuth, homePathForRole } from '../../context/AuthContext';
@@ -9,12 +9,28 @@ import { authApi } from '../../services/api';
 
 export default function VerifyEmailPage() {
   const { t } = useI18n();
-  const { user, updateUser } = useAuth();
+  const { user, updateUser, logout } = useAuth();
   const { toast } = useToast();
   const location = useLocation();
-  const email = location.state?.email || user?.email || 'your email address';
+  const registeredEmail = location.state?.email || '';
+  // A session for a different account must never carry into a new registration.
+  const sessionMismatch = Boolean(
+    registeredEmail &&
+      user?.email &&
+      user.email.trim().toLowerCase() !== registeredEmail.trim().toLowerCase()
+  );
+  const email = registeredEmail || user?.email || 'your email address';
+
+  useEffect(() => {
+    if (sessionMismatch) logout();
+  }, [sessionMismatch, logout]);
+
   const [status, setStatus] = useState(
-    user?.emailVerified && user.email?.toLowerCase() === email.toLowerCase() ? 'verified' : 'pending'
+    user?.emailVerified &&
+      !sessionMismatch &&
+      user.email?.toLowerCase() === email.toLowerCase()
+      ? 'verified'
+      : 'pending'
   );
   const [verifying, setVerifying] = useState(false);
   const [resending, setResending] = useState(false);
@@ -113,7 +129,7 @@ export default function VerifyEmailPage() {
         <Link to="/login" className="text-[13px] font-medium text-ink-mute hover:text-brand-700">
           {t('auth.backToLogin')}
         </Link>
-        {user && (
+        {user && !sessionMismatch && (
           <Link to={homePathForRole(user.role)}>
             <Button variant="subtle" size="sm">
               {t('common.continue')}
