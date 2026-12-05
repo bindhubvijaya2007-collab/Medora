@@ -195,7 +195,7 @@ def assign(
         raise Forbidden()
     professional = repo.get("users", professional_id)
     if not professional or not is_verified_professional(professional):
-        raise NotFound(details={"professionalId": professional_id})
+        raise NotFound(detail="The selected professional was not found or is not verified.")
     review = get(repo, review_id)
     updated = repo.update(
         "expert_reviews",

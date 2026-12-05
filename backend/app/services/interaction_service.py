@@ -37,7 +37,7 @@ def check(
 
     missing = [medicine_id for medicine_id in ordered if not repo.get("medicines", medicine_id)]
     if missing:
-        raise NotFound(details={"missingMedicineIds": missing})
+        raise NotFound(detail="One or more selected medicines are not in the catalogue.")
 
     rows = [medicine_service.get_row(repo, medicine_id) for medicine_id in ordered]
     ingredient_map = repo.medicine_ingredients(ordered)

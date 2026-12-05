@@ -527,9 +527,10 @@ def download_document(
     if not row or row.get("deleted_at"):
         raise NotFound()
     require_patient_access(repo, auth.user, row["user_id"])
-    path = _storage_root() / row["storage_path"]
-    if not path.exists():
-        raise NotFound(details={"message": "The stored file is no longer available."})
+    storage_path = row.get("storage_path")
+    path = _storage_root() / storage_path if storage_path else None
+    if path is None or not path.is_file():
+        raise NotFound(detail="The stored file is no longer available.")
     data = path.read_bytes()
     filename = re.sub(r"[^A-Za-z0-9._-]", "_", row["name"])[:120] or "document"
     return Response(

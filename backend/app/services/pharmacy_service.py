@@ -280,7 +280,7 @@ def report_inventory(
         )
     pharmacy = repo.get("pharmacies", pharmacy_id)
     if not pharmacy:
-        raise NotFound(details={"pharmacyId": pharmacy_id})
+        raise NotFound(detail="The selected pharmacy was not found.")
     medicine_service.get_row(repo, payload["medicine_id"])
     now = utcnow()
 

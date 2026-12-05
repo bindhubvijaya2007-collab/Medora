@@ -134,7 +134,7 @@ def verify_professional(
         raise ValidationFailure(details=[{"field": "userId", "message": "Only doctor or pharmacist accounts require verification."}])
     profile = repo.find_one("professional_profiles", user_id=user_id)
     if not profile:
-        raise NotFound(details={"message": "Professional profile not found."})
+        raise NotFound(detail="This professional profile was not found.")
 
     now = utcnow()
     with repo.atomic():
